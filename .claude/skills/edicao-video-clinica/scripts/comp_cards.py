@@ -247,7 +247,7 @@ def progress_fn(tt, w, h):
     img = np.ones((h, w, 3), np.float32) * np.array([0.99, 0.97, 0.95])
     u = (img * 255).astype(np.uint8)
     labels = ['1º mês', '3º mês', '6º mês']; vals = [0.38, 0.68, 1.0]
-    bw = int(w * 0.17); gap = (w - 3 * bw) // 4; base = int(h * 0.80); top = int(h * 0.16)
+    bw = int(w * 0.17); gap = (w - 3 * bw) // 4; base = int(h * 0.76); top = int(h * 0.14)
     pts = []
     for i, (lb, v) in enumerate(zip(labels, vals)):
         p = eo((tt - 0.5 - i * 0.55) / 0.7); x = gap + i * (bw + gap)
@@ -257,26 +257,22 @@ def progress_fn(tt, w, h):
         pts.append((x + bw // 2, base - bh))
     cv2.line(u, (gap // 2, base), (w - gap // 2, base), (190, 160, 140), 2, cv2.LINE_AA)
     img = u.astype(np.float32) / 255
-    for i, lb in enumerate(labels if TEXTS else []):
-        paste_local(img, text_rgba(lb, SANS_B, 28, (120, 80, 60), shadow=0), gap + i * (bw + gap) + bw / 2, base + 30)
+    for i, lb in enumerate(labels):
+        paste_local(img, text_rgba(lb, SANS_B, 38, (110, 70, 50), shadow=0), gap + i * (bw + gap) + bw / 2, base + 36)
     return img
 
 # ---------------------------------------------------------------- linha do tempo
 TL, BL, BR, BW = (40, 120, 330, 410), (70, 1515, 450, 340), (560, 1515, 450, 340), (100, 1500, 880, 370)
 CARDS = [
-    (ph('u6385', 1.0, 1.08, 6), (30, 545, 310, 250), 0.9, 6.35, (-1, 0)),
-    (ph('u6383', 1.0, 1.08, 4), BL, 2.70, 6.35, (0, 1)),
-    (ph('u6384', 1.0, 1.08, 4), BR, 3.30, 6.35, (0, 1)),
+    (ph('u6385', 1.0, 1.08, 7.5), (30, 545, 310, 250), 0.9, 7.75, (-1, 0)),
+    (ph('u6383', 1.0, 1.08, 5), BL, 2.70, 7.75, (0, 1)),
+    (ph('u6384', 1.0, 1.08, 5), BR, 3.30, 7.75, (0, 1)),
     # (fn, rect, t0, t1, from_dir)
-    (ph('i0', 1.0, 1.08, 5), TL, 11.85, 16.55, (-1, 0)),
-    (ph('i20', 1.0, 1.08, 3), BL, 13.95, 16.55, (0, 1)),
-    (ph('i33', 1.0, 1.08, 3), BR, 14.25, 16.55, (0, 1)),
     (lambda tt, w, h: skin(16.8 + tt, w, h, k=0.55, cream=clamp(tt / 1.2)), BW, 16.85, 19.75, (0, 1)),
     (ph('u6380', 1.0, 1.08, 6), TL, 29.65, 35.85, (-1, 0)),
     (lambda tt, w, h: skin(33 + tt, w, h, k=0.5 + 0.3 * clamp(tt / 2.4), glow=clamp(tt / 1.0)), BW, 33.35, 35.85, (0, 1)),
     ((lambda tt, w, h: skin(41 + tt, w, h, k=0.42)), BL, 41.35, 45.0, (0, 1)),
     ((lambda tt, w, h: skin(41 + tt, w, h, k=1.08, glow=0.35)), BR, 41.95, 45.0, (0, 1)),
-    (ph('n4', 1.0, 1.08, 5), TL, 50.55, 55.0, (-1, 0)),
     (progress_fn, BW, 50.75, 54.95, (0, 1)),
     (ph('i17', 1.0, 1.08, 6), TL, 64.35, 70.4, (-1, 0)),
 ]
@@ -435,18 +431,18 @@ def draw_split(fr, t):
         paste(fr, img, W / 2, 925 + (i - 0.5) * 80, 1.0, la)
 
 # título do começo: caixa branca com letras pretas em caixa alta (print enviado pela usuária)
-HOOK_T = (0.0, 6.35)
+HOOK_T = (0.0, 7.75)
 def hook_box():
     if 'hook' not in TXT:
         f = font('montserrat-latin-800-normal.woff', 72)
         lines = ['SUA PELE PERDEU', 'A LUZ?']
-        lw = [f.getlength(l) for l in lines]; lh = 86
-        bw, bh = 940, int(len(lines) * lh + 70)
+        lw = [f.getlength(l) for l in lines]; lh = 72
+        bw, bh = 800, int(len(lines) * lh + 60)
         im = Image.new('RGBA', (bw * 2, bh * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         d.rounded_rectangle((0, 0, bw * 2 - 1, bh * 2 - 1), 16, fill=(255, 255, 255, 255))
-        f2 = font('montserrat-latin-800-normal.woff', 144)
+        f2 = font('montserrat-latin-800-normal.woff', 120)
         for i, l in enumerate(lines):
-            d.text((bw - f2.getlength(l) / 2, 62 + i * lh * 2), l, font=f2, fill=(17, 17, 17, 255))
+            d.text((bw - f2.getlength(l) / 2, 50 + i * lh * 2), l, font=f2, fill=(17, 17, 17, 255))
         im = im.resize((bw, bh), Image.LANCZOS)
         a = np.array(im, np.float32) / 255
         TXT['hook'] = a
@@ -454,7 +450,7 @@ def hook_box():
 def draw_hook(fr, t):
     if not (HOOK_T[0] <= t < HOOK_T[1]): return
     p = eob((t - HOOK_T[0]) / 0.35); a = clamp((t - HOOK_T[0]) / 0.15) * clamp((HOOK_T[1] - t) / 0.25)
-    paste(fr, hook_box(), W / 2, 335, 0.9 + 0.1 * p, a)
+    paste(fr, hook_box(), W / 2, 320, 0.9 + 0.1 * p, a)
 
 def compose(fr, t):
     # tela cheia
