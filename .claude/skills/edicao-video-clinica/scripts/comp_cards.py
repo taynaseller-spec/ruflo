@@ -264,6 +264,9 @@ def progress_fn(tt, w, h):
 # ---------------------------------------------------------------- linha do tempo
 TL, BL, BR, BW = (40, 120, 330, 410), (70, 1515, 450, 340), (560, 1515, 450, 340), (100, 1500, 880, 370)
 CARDS = [
+    (ph('u6385', 1.0, 1.08, 6), (30, 545, 310, 250), 0.9, 6.35, (-1, 0)),
+    (ph('u6383', 1.0, 1.08, 4), BL, 2.70, 6.35, (0, 1)),
+    (ph('u6384', 1.0, 1.08, 4), BR, 3.30, 6.35, (0, 1)),
     # (fn, rect, t0, t1, from_dir)
     (ph('i0', 1.0, 1.08, 5), TL, 11.85, 16.55, (-1, 0)),
     (ph('i20', 1.0, 1.08, 3), BL, 13.95, 16.55, (0, 1)),
@@ -431,8 +434,29 @@ def draw_split(fr, t):
         img = text_rgba(line, SANS_B, 72, shadow=1.0)
         paste(fr, img, W / 2, 925 + (i - 0.5) * 80, 1.0, la)
 
+# título do começo: caixa branca com letras pretas em caixa alta (print enviado pela usuária)
+HOOK_T = (0.0, 6.35)
+def hook_box():
+    if 'hook' not in TXT:
+        f = font('montserrat-latin-800-normal.woff', 72)
+        lines = ['SUA PELE PERDEU', 'A LUZ?']
+        lw = [f.getlength(l) for l in lines]; lh = 86
+        bw, bh = 940, int(len(lines) * lh + 70)
+        im = Image.new('RGBA', (bw * 2, bh * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, bw * 2 - 1, bh * 2 - 1), 16, fill=(255, 255, 255, 255))
+        f2 = font('montserrat-latin-800-normal.woff', 144)
+        for i, l in enumerate(lines):
+            d.text((bw - f2.getlength(l) / 2, 62 + i * lh * 2), l, font=f2, fill=(17, 17, 17, 255))
+        im = im.resize((bw, bh), Image.LANCZOS)
+        a = np.array(im, np.float32) / 255
+        TXT['hook'] = a
+    return TXT['hook']
+def draw_hook(fr, t):
+    if not (HOOK_T[0] <= t < HOOK_T[1]): return
+    p = eob((t - HOOK_T[0]) / 0.35); a = clamp((t - HOOK_T[0]) / 0.15) * clamp((HOOK_T[1] - t) / 0.25)
+    paste(fr, hook_box(), W / 2, 335, 0.9 + 0.1 * p, a)
+
 def compose(fr, t):
-    draw_split(fr, t)
     # tela cheia
     for fn, t0, t1 in FULLS:
         if t0 <= t < t1:
@@ -453,6 +477,7 @@ def compose(fr, t):
         elif t1 <= t < t1 + 0.001: pass
     for fn, (x, y, w, h), t0, t1, d in CARDS:
         draw_card(fr, fn, x, y, w, h, t, t0, t1, d)
+    draw_hook(fr, t)
     if TEXTS:
         draw_title(fr, t); draw_name(fr, t); draw_cta(fr, t)
     if CAPTIONS: draw_caps(fr, t)
