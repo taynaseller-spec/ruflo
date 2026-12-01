@@ -252,9 +252,9 @@ def progress_fn(tt, w, h):
 TL, BL, BR, BW = (40, 120, 330, 410), (70, 1515, 450, 340), (560, 1515, 450, 340), (100, 1500, 880, 370)
 CARDS = [
     # (fn, rect, t0, t1, from_dir)
-    (ph('i13', 1.0, 1.08, 6), (40, 300, 320, 400), 0.9, 6.35, (-1, 0)),
-    (ph('i12', 1.05, 1.15, 4), BL, 2.70, 6.35, (0, 1)),
-    (ph('i22', 1.0, 1.08, 4), BR, 3.30, 6.35, (0, 1)),
+    (ph('n1', 1.55, 1.65, 6), (40, 300, 320, 400), 0.9, 6.35, (-1, 0)),
+    (ph('n2', 1.0, 1.08, 4), BL, 2.70, 6.35, (0, 1)),
+    (ph('n3', 1.0, 1.08, 4), BR, 3.30, 6.35, (0, 1)),
     (ph('i0', 1.0, 1.08, 5), TL, 11.85, 16.55, (-1, 0)),
     (ph('i20', 1.0, 1.08, 3), BL, 13.95, 16.55, (0, 1)),
     (ph('i33', 1.0, 1.08, 3), BR, 14.25, 16.55, (0, 1)),
@@ -263,7 +263,7 @@ CARDS = [
     (lambda tt, w, h: skin(33 + tt, w, h, k=0.5 + 0.3 * clamp(tt / 2.4), glow=clamp(tt / 1.0)), BW, 33.35, 35.85, (0, 1)),
     (label_on(lambda tt, w, h: skin(41 + tt, w, h, k=0.42), 'ANTES'), BL, 41.35, 45.0, (0, 1)),
     (label_on(lambda tt, w, h: skin(41 + tt, w, h, k=1.08, glow=0.35), 'DEPOIS'), BR, 41.95, 45.0, (0, 1)),
-    (ph('i31', 1.0, 1.08, 5), TL, 50.55, 55.0, (-1, 0)),
+    (ph('n4', 1.0, 1.08, 5), TL, 50.55, 55.0, (-1, 0)),
     (progress_fn, BW, 50.75, 54.95, (0, 1)),
     (ph('i17', 1.0, 1.08, 6), TL, 64.35, 70.4, (-1, 0)),
 ]
@@ -277,6 +277,7 @@ FULLS = [
     (lambda tt: cover('i34', W, H, 1.0 + 0.04 * tt / 1.8), 48.65, 50.42),
 ]
 BIN, BOUT = 0.32, 0.30
+CAPTIONS = False
 
 # ---------------------------------------------------------------- legendas
 words = json.load(open('words.json'))
@@ -414,7 +415,7 @@ def compose(fr, t):
         elif t1 <= t < t1 + 0.001: pass
     for fn, (x, y, w, h), t0, t1, d in CARDS:
         draw_card(fr, fn, x, y, w, h, t, t0, t1, d)
-    draw_title(fr, t); draw_caps(fr, t); draw_name(fr, t); draw_cta(fr, t)
+    draw_title(fr, t); (draw_caps(fr, t) if CAPTIONS else None); draw_name(fr, t); draw_cta(fr, t)
     return fr
 
 def main():
