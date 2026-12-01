@@ -235,6 +235,25 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Estilo "Referência nova" — cards flutuantes (2026-12-01)
+
+Referência: médico falando em tela cheia, com **cards de foto flutuantes** (cantos arredondados, borda
+branca, sombra) — um no canto superior esquerdo e dois lado a lado embaixo — entrando com leve
+"pulo" (easeOutBack) e saindo com fade; B-rolls em **tela cheia** com **bloom de luz branca** na entrada
+e na saída; ilustração da pele (camadas com colágeno); legenda em **2 níveis** (frase curta em sans
+branca, revelada palavra a palavra + palavra-chave grande em serifada itálica dourada/cobre com
+contorno escuro fino); título no topo (linha fina + linha grande dourada); nome em dourado; CTA com
+botões animados ("Enviar para uma amiga", "Seguir" → "Seguindo" com toque).
+- Script: `scripts/comp_cards.py` (compositor quadro a quadro em numpy; `cd $WD && python3 <skill>/scripts/comp_cards.py 2.0 9.3`
+  gera prévias em `prev/`; sem argumentos renderiza `video_only.mp4`). Fontes: Playfair Display
+  800/500 itálico + Montserrat 600/700 (fontsource no jsdelivr, .woff funciona no PIL).
+- A ilustração da pele (`skin(t,w,h,k,glow,cream)`) é original: `k` = quantidade de colágeno (fibras
+  somem/fragmentam quando cai), `glow` = fibroblastos ativados com brilho, `cream` = creme parado na
+  superfície. Serve para "perde colágeno", "o que passa por cima chega pouco", "estimula a pele",
+  antes/depois.
+- Mantém as regras: legenda abaixo do queixo, cortes em tela cheia dentro de um take, voz -14 LUFS,
+  sem trilha; efeitos sonoros só se ela quiser (aprendizado #10).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -249,6 +268,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 11 | 2026-12-01 | Vídeo da Dra. Cíntia (bioestimulação de colágeno) no estilo da pasta `Referência nova`. Usei fotos do Wikimedia; ela não gostou das imagens de médico (fundo de tijolo, médico idoso aplicando) e pediu "pega imagem do Google", liberando explicitamente imagens do Google. | Fonte preferida de imagens: busca web (`WebSearch` com `allowed_domains: ["pexels.com"]`) → ID da foto → `https://images.pexels.com/photos/<ID>/pexels-photo-<ID>.jpeg?auto=compress&w=1600` (acessível, alta qualidade, gratuito). Imagens do Google estão liberadas por ela. Wikimedia só como último recurso. Monte folha de candidatas e escolha fotos bonitas e atuais (nada de foto clínica antiga). (Seção 4g) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
