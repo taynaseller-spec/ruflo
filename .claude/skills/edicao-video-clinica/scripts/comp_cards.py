@@ -20,7 +20,7 @@ def ss(p): p = clamp(p); return p * p * (3 - 2 * p)
 # ---------------------------------------------------------------- imagens
 casc = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_alt2.xml')
 IMG = {}
-FOCUS = {'i12': (0.45, 0.35), 'i29': (0.5, 0.5), 'i7': (0.6, 0.45), 'i9': (0.55, 0.5), 'i30': (0.5, 0.45), 'i3': (0.55, 0.35)}
+FOCUS = {'u6385': (0.5, 0.42), 'u6384': (0.45, 0.5), 'u6382': (0.45, 0.45), 'u6380': (0.5, 0.5), 'i12': (0.45, 0.35), 'i29': (0.5, 0.5), 'i7': (0.6, 0.45), 'i9': (0.55, 0.5), 'i30': (0.5, 0.45), 'i3': (0.55, 0.35)}
 def photo(name):
     if name not in IMG:
         im = cv2.cvtColor(cv2.imread(f'img/{name}.jpg'), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
@@ -216,6 +216,19 @@ def draw_card(fr, content_fn, x, y, w, h, t, t0, t1, from_dir=(0, 1)):
     paste(fr, sh_rgba, cx + 6, cy + 14)
     paste(fr, np.dstack([img, m[..., None]]), cx, cy, 1.0, a)
 
+BLURBG = {}
+def fit_blur(name, zoom=1.0):
+    if name not in BLURBG:
+        bg = cover(name, W // 6, H // 6, 1.3); bg = cv2.GaussianBlur(bg, (0, 0), 6)
+        BLURBG[name] = cv2.resize(bg, (W, H)) * 0.85 + 0.15
+    out = BLURBG[name].copy()
+    sz = int(W * zoom); img = cover(name, sz, sz)
+    y0 = (H - sz) // 2; x0 = (W - sz) // 2
+    if x0 < 0: img = img[:, -x0:-x0 + W]; x0 = 0
+    m = rmask(img.shape[1], img.shape[0], 0 if zoom >= 1 else 30)
+    out[y0:y0 + sz, x0:x0 + img.shape[1]] = img
+    return out
+
 def ph(name, zoom0=1.0, zoom1=1.08, dur=5.0, fy_bias=0.0):
     return lambda tt, w, h: cover(name, w, h, zoom0 + (zoom1 - zoom0) * clamp(tt / dur), fy_bias)
 
@@ -244,7 +257,7 @@ def progress_fn(tt, w, h):
         pts.append((x + bw // 2, base - bh))
     cv2.line(u, (gap // 2, base), (w - gap // 2, base), (190, 160, 140), 2, cv2.LINE_AA)
     img = u.astype(np.float32) / 255
-    for i, lb in enumerate(labels):
+    for i, lb in enumerate(labels if TEXTS else []):
         paste_local(img, text_rgba(lb, SANS_B, 28, (120, 80, 60), shadow=0), gap + i * (bw + gap) + bw / 2, base + 30)
     return img
 
@@ -252,17 +265,16 @@ def progress_fn(tt, w, h):
 TL, BL, BR, BW = (40, 120, 330, 410), (70, 1515, 450, 340), (560, 1515, 450, 340), (100, 1500, 880, 370)
 CARDS = [
     # (fn, rect, t0, t1, from_dir)
-    (ph('n1', 1.55, 1.65, 6), (40, 300, 320, 400), 0.9, 6.35, (-1, 0)),
-    (ph('n2', 1.0, 1.08, 4), BL, 2.70, 6.35, (0, 1)),
-    (ph('n3', 1.0, 1.08, 4), BR, 3.30, 6.35, (0, 1)),
+    (ph('u6385', 1.0, 1.08, 6), (40, 160, 400, 320), 0.9, 6.35, (-1, 0)),
+    (ph('u6384', 1.0, 1.08, 4), BW, 2.70, 6.35, (0, 1)),
     (ph('i0', 1.0, 1.08, 5), TL, 11.85, 16.55, (-1, 0)),
     (ph('i20', 1.0, 1.08, 3), BL, 13.95, 16.55, (0, 1)),
     (ph('i33', 1.0, 1.08, 3), BR, 14.25, 16.55, (0, 1)),
     (lambda tt, w, h: skin(16.8 + tt, w, h, k=0.55, cream=clamp(tt / 1.2)), BW, 16.85, 19.75, (0, 1)),
-    (ph('i30', 1.0, 1.08, 6), TL, 29.65, 35.85, (-1, 0)),
+    (ph('u6382', 1.0, 1.08, 4), TL, 32.30, 35.85, (-1, 0)),
     (lambda tt, w, h: skin(33 + tt, w, h, k=0.5 + 0.3 * clamp(tt / 2.4), glow=clamp(tt / 1.0)), BW, 33.35, 35.85, (0, 1)),
-    (label_on(lambda tt, w, h: skin(41 + tt, w, h, k=0.42), 'ANTES'), BL, 41.35, 45.0, (0, 1)),
-    (label_on(lambda tt, w, h: skin(41 + tt, w, h, k=1.08, glow=0.35), 'DEPOIS'), BR, 41.95, 45.0, (0, 1)),
+    ((lambda tt, w, h: skin(41 + tt, w, h, k=0.42)), BL, 41.35, 45.0, (0, 1)),
+    ((lambda tt, w, h: skin(41 + tt, w, h, k=1.08, glow=0.35)), BR, 41.95, 45.0, (0, 1)),
     (ph('n4', 1.0, 1.08, 5), TL, 50.55, 55.0, (-1, 0)),
     (progress_fn, BW, 50.75, 54.95, (0, 1)),
     (ph('i17', 1.0, 1.08, 6), TL, 64.35, 70.4, (-1, 0)),
@@ -272,12 +284,14 @@ FULLS = [
     (lambda tt: skin(9 + tt, W, H, k=1.0 - 0.6 * ss((tt - 0.5) / 2.0)), 8.95, 11.75),
     (lambda tt: cover('i2', W, H, 1.0 + 0.04 * tt / 1.4), 22.95, 24.32),
     (lambda tt: cover('i7', W, H, 1.0 + 0.04 * tt / 2.0), 24.32, 26.35),
+    (lambda tt: fit_blur('u6380', 1.0 + 0.04 * tt / 1.7), 30.45, 32.15),
     (lambda tt: skin(36 + tt, W, H, k=0.42 + 0.68 * ss((tt - 0.4) / 3.2), glow=ss((tt - 0.2) / 1.0)), 36.0, 40.45),
     (lambda tt: cover('i14', W, H, 1.0 + 0.04 * tt / 1.6), 47.05, 48.65),
     (lambda tt: cover('i34', W, H, 1.0 + 0.04 * tt / 1.8), 48.65, 50.42),
 ]
 BIN, BOUT = 0.32, 0.30
 CAPTIONS = False
+TEXTS = False   # título, nome e botões do CTA
 
 # ---------------------------------------------------------------- legendas
 words = json.load(open('words.json'))
@@ -415,7 +429,9 @@ def compose(fr, t):
         elif t1 <= t < t1 + 0.001: pass
     for fn, (x, y, w, h), t0, t1, d in CARDS:
         draw_card(fr, fn, x, y, w, h, t, t0, t1, d)
-    draw_title(fr, t); (draw_caps(fr, t) if CAPTIONS else None); draw_name(fr, t); draw_cta(fr, t)
+    if TEXTS:
+        draw_title(fr, t); draw_name(fr, t); draw_cta(fr, t)
+    if CAPTIONS: draw_caps(fr, t)
     return fr
 
 def main():
