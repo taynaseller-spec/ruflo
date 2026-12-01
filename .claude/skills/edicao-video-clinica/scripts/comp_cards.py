@@ -20,7 +20,7 @@ def ss(p): p = clamp(p); return p * p * (3 - 2 * p)
 # ---------------------------------------------------------------- imagens
 casc = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_alt2.xml')
 IMG = {}
-FOCUS = {'u6385': (0.5, 0.42), 'u6384': (0.45, 0.5), 'u6382': (0.45, 0.45), 'u6380': (0.5, 0.5), 'i12': (0.45, 0.35), 'i29': (0.5, 0.5), 'i7': (0.6, 0.45), 'i9': (0.55, 0.5), 'i30': (0.5, 0.45), 'i3': (0.55, 0.35)}
+FOCUS = {'u6383': (0.5, 0.4), 'u6385': (0.5, 0.42), 'u6384': (0.45, 0.5), 'u6382': (0.45, 0.45), 'u6380': (0.5, 0.5), 'i12': (0.45, 0.35), 'i29': (0.5, 0.5), 'i7': (0.6, 0.45), 'i9': (0.55, 0.5), 'i30': (0.5, 0.45), 'i3': (0.55, 0.35)}
 def photo(name):
     if name not in IMG:
         im = cv2.cvtColor(cv2.imread(f'img/{name}.jpg'), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
@@ -265,13 +265,11 @@ def progress_fn(tt, w, h):
 TL, BL, BR, BW = (40, 120, 330, 410), (70, 1515, 450, 340), (560, 1515, 450, 340), (100, 1500, 880, 370)
 CARDS = [
     # (fn, rect, t0, t1, from_dir)
-    (ph('u6385', 1.0, 1.08, 6), (40, 160, 400, 320), 0.9, 6.35, (-1, 0)),
-    (ph('u6384', 1.0, 1.08, 4), BW, 2.70, 6.35, (0, 1)),
     (ph('i0', 1.0, 1.08, 5), TL, 11.85, 16.55, (-1, 0)),
     (ph('i20', 1.0, 1.08, 3), BL, 13.95, 16.55, (0, 1)),
     (ph('i33', 1.0, 1.08, 3), BR, 14.25, 16.55, (0, 1)),
     (lambda tt, w, h: skin(16.8 + tt, w, h, k=0.55, cream=clamp(tt / 1.2)), BW, 16.85, 19.75, (0, 1)),
-    (ph('u6382', 1.0, 1.08, 4), TL, 32.30, 35.85, (-1, 0)),
+    (ph('u6380', 1.0, 1.08, 6), TL, 29.65, 35.85, (-1, 0)),
     (lambda tt, w, h: skin(33 + tt, w, h, k=0.5 + 0.3 * clamp(tt / 2.4), glow=clamp(tt / 1.0)), BW, 33.35, 35.85, (0, 1)),
     ((lambda tt, w, h: skin(41 + tt, w, h, k=0.42)), BL, 41.35, 45.0, (0, 1)),
     ((lambda tt, w, h: skin(41 + tt, w, h, k=1.08, glow=0.35)), BR, 41.95, 45.0, (0, 1)),
@@ -284,7 +282,6 @@ FULLS = [
     (lambda tt: skin(9 + tt, W, H, k=1.0 - 0.6 * ss((tt - 0.5) / 2.0)), 8.95, 11.75),
     (lambda tt: cover('i2', W, H, 1.0 + 0.04 * tt / 1.4), 22.95, 24.32),
     (lambda tt: cover('i7', W, H, 1.0 + 0.04 * tt / 2.0), 24.32, 26.35),
-    (lambda tt: fit_blur('u6380', 1.0 + 0.04 * tt / 1.7), 30.45, 32.15),
     (lambda tt: skin(36 + tt, W, H, k=0.42 + 0.68 * ss((tt - 0.4) / 3.2), glow=ss((tt - 0.2) / 1.0)), 36.0, 40.45),
     (lambda tt: cover('i14', W, H, 1.0 + 0.04 * tt / 1.6), 47.05, 48.65),
     (lambda tt: cover('i34', W, H, 1.0 + 0.04 * tt / 1.8), 48.65, 50.42),
@@ -408,7 +405,34 @@ def bloom(img, w):
     out = img * (1 - w * 0.7) + bl * w * 0.7
     return out + (1 - out) * (w * 0.82)
 
+# abertura em meia tela (igual às referências): imagem em cima, apresentadora embaixo, frase na divisa
+SPLIT_END, SPLIT_OUT, SHIFT = 6.62, 0.30, 500
+OPEN_IMGS = [('u6385', 0.0), ('u6383', 2.30), ('u6384', 4.30)]
+HOOK = ['SUA PELE', 'PERDEU A LUZ?']
+def draw_split(fr, t):
+    if t >= SPLIT_END + SPLIT_OUT: return
+    p = 1 - eo((t - SPLIT_END) / SPLIT_OUT) if t > SPLIT_END else 1.0   # 1 = meia tela
+    sh = int(round(SHIFT * p))
+    if sh > 0:
+        moved = np.empty_like(fr); moved[sh:] = fr[:H - sh]; moved[:sh] = fr[0:1]
+        fr[:] = moved
+    panel = None
+    for k, (nm, ts) in enumerate(OPEN_IMGS):
+        if t >= ts:
+            img = cover(nm, W, 960, 1.0 + 0.05 * clamp((t - ts) / 2.5))
+            a = 1.0 if k == 0 else ss((t - ts) / 0.25)
+            panel = img if panel is None else panel * (1 - a) + img * a
+    yy = (np.arange(960, dtype=np.float32) / 960)[:, None, None]
+    edge = np.clip((960 - np.arange(960, dtype=np.float32)) / 24, 0, 1)[:, None, None]
+    a = edge * p
+    fr[:960] = fr[:960] * (1 - a) + panel * a
+    la = p if t > SPLIT_END else clamp(t / 0.2)
+    for i, line in enumerate(HOOK):
+        img = text_rgba(line, SANS_B, 72, shadow=1.0)
+        paste(fr, img, W / 2, 925 + (i - 0.5) * 80, 1.0, la)
+
 def compose(fr, t):
+    draw_split(fr, t)
     # tela cheia
     for fn, t0, t1 in FULLS:
         if t0 <= t < t1:
