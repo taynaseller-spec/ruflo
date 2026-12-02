@@ -2,7 +2,20 @@
 emotional keyword echoed in gold script (Great Vibes) under the line."""
 import json,re
 P=json.load(open('project.json')); END=P['end']; plan=P['plan']
-words=[w for w in json.load(open('words.json')) if w['s']<END]
+words=[dict(w) for w in json.load(open('words.json')) if w['s']<END]
+# --- timing fix: snap starts to real voice onsets, trim ends at real silence, never cross a take cut ---
+CUTS=[float(x) for x in open('cuts.txt').read().split()]
+ON=[float(l.split()[1]) for l in open('sil.txt') if l.startswith('silence_end')]
+OFF=[float(l.split()[1]) for l in open('sil.txt') if l.startswith('silence_start')]
+LEAD=0.10
+for k,w in enumerate(words):
+    o=[x for x in ON if -0.45<=w['s']-x<=0.45 and (k==0 or x>=words[k-1]['e']-0.05)]
+    if o: w['s']=min(o,key=lambda x:abs(x-w['s']))
+    f=[x for x in OFF if w['s']<x<w['e']]
+    if f: w['e']=min(f)+0.08
+    pc=max([c for c in CUTS if c<=w['s']+0.04]+[0])
+    w['s']=max(pc,w['s']-LEAD)
+def nextcut(t): return min([c for c in CUTS if c>t+0.02]+[END])
 KEY={'lindo','solução','sorrir','vergonha','socorreram','melhor','dentes','volta','maravilhosa','capacitadas','visita','gostar',
  'atendimento','recepção','preparadas','inteligência','sabedoria','capacidade','enfermidade','risco','esperança','vida','novamente',
  'ressurreição','feliz','abençoe','tudo','acolhimento','tranquilidade','recomendo','transformados','reação','definitivo','equipe','capacitado','buscando'}
@@ -17,13 +30,13 @@ Y={'talk':(1250,1335),'split':(730,805),'full':(1600,1685)}
 groups=[];g=[]
 for k,w in enumerate(words):
     g.append(w); raw=w['w'].strip(); nx=words[k+1]['s'] if k+1<len(words) else None
-    if len(g)>=3 or re.search(r"[.,!?]$",raw) or nx is None or nx-w['e']>0.3 or (len(g)==2 and len(clean(raw))>9):
+    if len(g)>=3 or (nx is not None and nextcut(w['s'])<=nx+LEAD) or re.search(r"[.,!?]$",raw) or nx is None or nx-w['e']>0.3 or (len(g)==2 and len(clean(raw))>9):
         groups.append(g); g=[]
 def ts(t): t=max(0,t); return f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
 ev=[]
 for gi,g in enumerate(groups):
     st=g[0]['s']; nxt=groups[gi+1][0]['s'] if gi+1<len(groups) else END
-    en=min(nxt, g[-1]['e']+0.5, END)
+    en=min(nxt, g[-1]['e']+0.25, nextcut(st), END)
     toks=[clean(w['w']) for w in g]
     keys=[t.lower() in KEY for t in toks]
     if not any(keys):  # one bold white word per line, like the reference
@@ -39,9 +52,6 @@ for gi,g in enumerate(groups):
             elif i==b: parts.append(vis+'{\\fnMontserrat ExtraBold}'+t+'{\\fnMontserrat Medium\\alpha&H00&}')
             else: parts.append(vis+t+'{\\alpha&H00&}')
         ev.append(f"Dialogue: 1,{ts(a)},{ts(z)},Cap,,0,0,0,,{{\\pos(540,{y})}}"+' '.join(parts))
-    for t0,word in SCRIPT.items():
-        if st-0.05<=t0<en:
-            ev.append(f"Dialogue: 2,{ts(t0)},{ts(en)},Script,,0,0,0,,{{\\pos(540,{ys})\\fad(120,100)}}{word}")
 HDR="""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
