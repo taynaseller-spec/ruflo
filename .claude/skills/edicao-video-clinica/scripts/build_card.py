@@ -30,7 +30,9 @@ for x,y in [(C['radius'],C['radius']),(CW-C['radius']-1,C['radius']),(C['radius'
 mask=cv2.GaussianBlur(mask,(3,3),0)
 border=np.clip(mask-cv2.erode(mask,np.ones((7,7),np.uint8)),0,1)   # thin white rim
 shadow=np.zeros((CH+2*PAD,CW+2*PAD),np.float32); shadow[PAD+14:PAD+14+CH,PAD:PAD+CW]=mask; shadow=cv2.GaussianBlur(shadow,(0,0),22)*0.55
-main=subprocess.Popen(['ffmpeg','-v','error','-i','main.mov','-frames:v',str(N),'-vf','scale=1080:1920,fps=30','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+MZ=P.get('main_zoom')   # {z, y0, cx}: static zoom on the presenter (less headroom), crop then scale back
+MVF='scale=1080:1920,fps=30'+(f",crop={round(1080/MZ['z'])//2*2}:{round(1920/MZ['z'])//2*2}:{round(MZ.get('cx',540)-540/MZ['z'])}:{MZ['y0']},scale=1080:1920:flags=lanczos" if MZ else '')
+main=subprocess.Popen(['ffmpeg','-v','error','-i','main.mov','-frames:v',str(N),'-vf',MVF,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-',
     '-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','video_only.mp4'],stdin=subprocess.PIPE)
 eo=lambda x: 1-(1-min(max(x,0),1))**3
