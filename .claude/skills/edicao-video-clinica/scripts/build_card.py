@@ -31,10 +31,11 @@ mask=cv2.GaussianBlur(mask,(3,3),0)
 border=np.clip(mask-cv2.erode(mask,np.ones((7,7),np.uint8)),0,1)   # thin white rim
 shadow=np.zeros((CH+2*PAD,CW+2*PAD),np.float32); shadow[PAD+14:PAD+14+CH,PAD:PAD+CW]=mask; shadow=cv2.GaussianBlur(shadow,(0,0),22)*0.55
 MZ=P.get('main_zoom')   # {z, y0, cx}: static zoom on the presenter (less headroom), crop then scale back
-MVF='scale=1080:1920,fps=30'+(f",crop={round(1080/MZ['z'])//2*2}:{round(1920/MZ['z'])//2*2}:{round(MZ.get('cx',540)-540/MZ['z'])}:{MZ['y0']},scale=1080:1920:flags=lanczos" if MZ else '')
+ENH=P.get('enhance')   # quality pass (SKILL #18): light denoise before the zoom, sharpen + clarity after
+MVF=('hqdn3d=1.2:1.2:2:2,' if ENH else '')+'scale=1080:1920,fps=30'+(f",crop={round(1080/MZ['z'])//2*2}:{round(1920/MZ['z'])//2*2}:{round(MZ.get('cx',540)-540/MZ['z'])}:{MZ['y0']},scale=1080:1920:flags=lanczos" if MZ else '')+(",unsharp=5:5:0.9:5:5:0,cas=0.4,eq=contrast=1.04:saturation=1.08,curves=master='0/0 0.25/0.23 0.75/0.78 1/1'" if ENH else '')
 main=subprocess.Popen(['ffmpeg','-v','error','-i','main.mov','-frames:v',str(N),'-vf',MVF,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-',
-    '-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','video_only.mp4'],stdin=subprocess.PIPE)
+    '-c:v','libx264','-preset','slow','-crf',str(P.get('crf',18)),'-tune','film','-pix_fmt','yuv420p','video_only.mp4'],stdin=subprocess.PIPE)
 eo=lambda x: 1-(1-min(max(x,0),1))**3
 sm=lambda x: (lambda u: u*u*(3-2*u))(min(max(x,0),1))
 for f in range(N):
