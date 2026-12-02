@@ -235,6 +235,25 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Depoimento de paciente com fotos antes/depois (2026-12-02)
+
+Referência "Referência nova" (depoimento de paciente, clínica odontológica): abertura com a reação ao
+espelho em tela cheia; quando a paciente fala do problema, foto de **antes** na meia tela; quando fala
+da solução/resultado, foto de **depois**. Fotos ficam nas pastas `Apoio antes` / `Apoio depois`.
+- Pastas de fotos podem vir privadas mesmo quando a de vídeo é pública: teste cada pasta.
+- Fotos de boca (close de dentes) costumam vir **de cabeça para baixo** (paciente deitada na
+  cadeira): aplique `exif_transpose` e confira; gire 180° se o queixo estiver em cima.
+- Close de dentes (horizontal) → meia tela; retrato de rosto (vertical) → `full` 1,7–2,3 s;
+  prótese na mão → meia tela. Evite fotos com afastador (clínicas demais).
+- Legenda no estilo da referência (`scripts/caps_depoimento.py`): grupos de 2–3 palavras que
+  aparecem palavra a palavra, Montserrat Medium 70 branca com sombra, palavra-chave em ExtraBold
+  laranja (#F5A623), e a palavra emocional repetida embaixo em **Great Vibes** dourada (140).
+  Na meia tela a legenda fica na faixa do degradê, acima da cabeça (y≈730).
+  Corrija palavras erradas do whisper no dicionário `FIX`.
+- "Tira a câmera lenta": confira `avg_frame_rate`, intervalo entre quadros e quadros repetidos
+  (YDIF≈0). No vídeo de 2026-12-02 não havia câmera lenta (30 fps constantes, voz normal);
+  o resultado sai sempre a 30 fps em velocidade real.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
