@@ -155,11 +155,11 @@ Style: Role,Inter SemiBold,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,
 """
 hdr=HDR
 open('subs.ass','w').write(hdr+"[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+"\n".join(ev)+"\n")
-E=fr(END)/FPS
+E=fr(END)/FPS; EF=P0.get('end_fade',0.4)   # end_fade: keep the fade after the last word (SKILL #14)
 subprocess.run(['ffmpeg','-v','error','-y','-i','video_only.mp4','-i','main.mov','-i','sfx.wav','-filter_complex',
  (f"[0:v]ass=subs.ass:fontsdir=fonts[v];" if ev else "[0:v]null[v];")+
  f"[1:a]atrim=0:{E},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000,aformat=channel_layouts=stereo[voice];"
  f"[2:a]aresample=48000,aformat=channel_layouts=stereo[fx];"
- f"[voice][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.92:level=false,afade=t=out:st={E-0.4}:d=0.4[a]",
+ f"[voice][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.92:level=false,afade=t=out:st={E-EF}:d={EF}[a]",
  '-map','[v]','-map','[a]','-c:v','libx264','-preset','slow','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest','final.mp4'],check=True)
 print('OK')
