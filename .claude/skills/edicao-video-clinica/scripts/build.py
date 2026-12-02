@@ -107,7 +107,7 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
         if not ein_talk:
             pcs=prev[4]+(fr(prev[1])-fr(prev[0]))/FPS
             inputs+=['-ss',str(pcs),'-i',prev[3]]
-            fc+=panel(3,prev[3],prev[4],(fr(prev[1])-fr(prev[0]))/FPS,'pp')+";[pp]format=rgba[pp2];[pp2][m2]alphamerge[ptop];[base][ptop]overlay=0:0[base2];[base2][top]overlay=0:0,format=yuv420p[v]"
+            fc+=panel(3,prev[3],prev[4],(fr(prev[1])-fr(prev[0]))/FPS,'pp')+f";[pp]format=rgba[pp2];[pp2][m2]alphamerge,fade=t=out:st={TI:.3f}:d=0.05:alpha=1[ptop];[base][ptop]overlay=0:0[base2];[base2][top]overlay=0:0,format=yuv420p[v]"
         else:
             fc+="[m2]nullsink;[base][top]overlay=0:0,format=yuv420p[v]"
         cmd=['ffmpeg','-v','error','-y']+inputs+['-filter_complex',fc,'-map','[v]','-frames:v',str(n)]+enc+[out]
