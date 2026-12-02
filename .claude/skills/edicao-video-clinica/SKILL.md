@@ -265,6 +265,12 @@ da solução/resultado, foto de **depois**. Fotos ficam nas pastas `Apoio antes`
   `scripts/check_limites.py` mede a energia (janela de 10 ms) em cada limite e acusa MIDWORD ou
   LASCA (limite a menos de 0,2 s de um corte). Confira a forma de onda nos casos duvidosos.
 - A legenda também quebra nas trocas de camada (não muda de posição no meio de um grupo).
+- **Gancho de abertura (pedido de 2026-12-02):** o vídeo abre com uma frase impactante da própria
+  paciente (2–4 s, ex.: "É uma ressurreição, ressuscitei de novo"), cortada de pausa a pausa da voz,
+  e em seguida começa o vídeo normal do início. Legendas, cortes e pausas são remapeados para a
+  nova linha do tempo (`ed4` = gancho + vídeo inteiro). Na virada gancho → início: whoosh_c (-13)
+  terminando num **impacto** (boom -5 + thump -9). Ela pediu esse efeito impactante; no resto do
+  vídeo, sem efeitos.
 - "Tira a câmera lenta": confira `avg_frame_rate`, intervalo entre quadros e quadros repetidos
   (YDIF≈0). No vídeo de 2026-12-02 não havia câmera lenta (30 fps constantes, voz normal);
   o resultado sai sempre a 30 fps em velocidade real.
