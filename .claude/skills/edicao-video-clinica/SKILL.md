@@ -177,7 +177,7 @@ O padrão vale para **qualquer cliente**, não só a clínica (ex.: consultor de
   foco. Quando não houver vídeos reais, use as cenas animadas de `scripts/graphics2.py`
   (fundo azul com bolhas subindo, sempre em movimento; copo de leite com nível animado, caixa,
   lupa, selos, listas sincronizadas com a fala), uma cena a cada 2–7 s, sincronizada com a
-  transcrição. Exemplo: `project.leite.example.json` (vídeo do Nutri Alexandre, 17 cenas).
+  transcrição. Exemplo: `project.leite.example.json` (vídeo do Nutri Alexandre, 17 cenas). Consórcio regravado: `graphics3.py` (13 cenas). Para intercalar fotos, renderize cada foto como painel 1080x960 com deriva lenta e use o .mp4 no `plan`; em `faces.json` dê a cada painel `{"W":1080,"H":960,"faces":[]}`. Uma cena pode começar no meio (offset de tempo) quando uma foto entra antes dela. `end_split: true` mantém a meia tela até o último quadro.
 - Confira o volume final: a voz + `volume` pode passar de -14 LUFS (chegou a -12,7). Ajuste o
   ganho do mix e meça com `ebur128`.
 - Ritmo: não deixe o apresentador mais de ~10 s seguidos na meia tela. Frases de impacto
@@ -249,6 +249,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 11 | 2026-12-02 | Vídeo do consórcio regravado (andando pelo decorado): ela pediu "somente meia tela, dinâmico", disse que não havia vídeo de apoio e que não era para usar a pasta "Referência nova" (depoimento de dentista). No meio da montagem pediu: "intercala com umas imagens do Google que façam relação com o vídeo". | Vídeo 100% em `split` (`cold_open` + `end_split`), troca de painel a cada 1,5–5 s, alternando gráficos animados (`scripts/graphics3.py`) com fotos do tema (Commons: Banco do Brasil na Paulista, obra, maços de reais, carrinho de mercado, sala moderna). "Imagens do Google" = fotos reais buscadas por mim (seção 4c). Pastas "Apoio antes/depois" e as imagens de "Vídeos de apoio" eram de estética: não usar em vídeo de outro tema. Sem efeitos sonoros (aprendizado #10), ofereça. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 

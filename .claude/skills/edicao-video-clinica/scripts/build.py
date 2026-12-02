@@ -83,7 +83,7 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
             f"fade=t=in:st=0:d=0.30:alpha=1,fade=t=out:st={D-0.28:.3f}:d=0.28:alpha=1[top];[m][top]overlay=0:0,format=yuv420p[v]")
         cmd=['ffmpeg','-v','error','-y','-ss',str(ss),'-i','main.mov','-ss',str(cs),'-i',clip,'-filter_complex',fc,'-map','[v]','-frames:v',str(n)]+enc+[out]
     else:
-        ein_talk = not (prev and prev[2]=='split'); eout_talk = not (nxt and nxt[2]=='split')
+        ein_talk = not (prev and prev[2]=='split'); eout_talk = not (nxt and nxt[2]=='split') and not (nxt is None and P0.get('end_split'))  # end_split: stay in split to the last frame
         cold = i==0 and P0.get('cold_open')   # video opens already in split: no entry animation/sound
         if cold: pass
         elif ein_talk:
