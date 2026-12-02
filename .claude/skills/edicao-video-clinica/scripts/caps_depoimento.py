@@ -4,7 +4,7 @@ import json,re
 P=json.load(open('project.json')); END=P['end']; plan=P['plan']
 words=[dict(w) for w in json.load(open('words.json')) if w['s']<END]
 # --- timing fix: snap starts to real voice onsets, trim ends at real silence, never cross a take cut ---
-CUTS=[float(x) for x in open('cuts.txt').read().split()]
+CUTS=sorted(set([float(x) for x in open('cuts.txt').read().split()]+[p[0] for p in json.load(open('project.json'))['plan']]))
 ON=[float(l.split()[1]) for l in open('sil.txt') if l.startswith('silence_end')]
 OFF=[float(l.split()[1]) for l in open('sil.txt') if l.startswith('silence_start')]
 LEAD=0.10

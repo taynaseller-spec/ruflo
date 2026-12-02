@@ -256,6 +256,15 @@ da solução/resultado, foto de **depois**. Fotos ficam nas pastas `Apoio antes`
 - **Tempo da legenda:** início colado no ataque real da voz (silencedetect -33 dB) com 0,10 s de
   antecedência; fim no início real do silêncio + 0,08 s; **nunca atravessa um corte de take**
   (agrupe por take e corte o evento no corte). Verifique: 0 eventos cruzando cortes.
+- **Corte seco nas camadas (pedido de 2026-12-02):** meia tela e foto em tela cheia entram e saem
+  com corte seco: sem deslize da apresentadora, sem fade, sem focus pull. Na meia tela ela fica
+  parada embaixo com um **zoom suave** (1,08→1,14) ancorado no rosto (`scripts/render_depoimento.py`).
+- **A camada só entra ou sai depois que a palavra termina.** Isso vale mais que alinhar ao corte
+  do take. Os cortes da usuária às vezes caem no meio de uma palavra; esses não servem como limite.
+  Use um corte de take que caia num vale de energia da voz, ou uma pausa real dentro do take.
+  `scripts/check_limites.py` mede a energia (janela de 10 ms) em cada limite e acusa MIDWORD ou
+  LASCA (limite a menos de 0,2 s de um corte). Confira a forma de onda nos casos duvidosos.
+- A legenda também quebra nas trocas de camada (não muda de posição no meio de um grupo).
 - "Tira a câmera lenta": confira `avg_frame_rate`, intervalo entre quadros e quadros repetidos
   (YDIF≈0). No vídeo de 2026-12-02 não havia câmera lenta (30 fps constantes, voz normal);
   o resultado sai sempre a 30 fps em velocidade real.
@@ -274,6 +283,7 @@ da solução/resultado, foto de **depois**. Fotos ficam nas pastas `Apoio antes`
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 12 | 2026-12-02 | Depoimento V2: camadas presas aos cortes de take entravam e saíam no meio da fala ("cortes horríveis, sem profissionalismo"), e a apresentadora descia e subia na meia tela. | Limites só no fim da palavra (verificados na forma de onda); corte seco; zoom suave nela na meia tela (seção 4g). |
 | 11 | 2026-12-02 | Depoimento V1: fotos quase paradas (deriva 3%), letra cursiva, legenda com atraso e passando para o take seguinte (grupos esticados até 0,5 s após a fala, sem respeitar cortes). | Movimento visível nas fotos, sem cursiva, legenda sincronizada com a voz e presa ao take (seção 4g). |
 
 ## 6. Pipeline (scripts em `scripts/`)
