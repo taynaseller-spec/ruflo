@@ -237,16 +237,16 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 
 ## 4g. Texto fixo na tela estilo "simulação de financiamento" (2026-12-03)
 
-Pedido: tour de imóvel (vídeo sem fala, só música) com um texto chamativo por cima, como prints de
-Reels de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_overlay.py`
-(gera quadros RGBA pelo stdin do ffmpeg; edite as listas `MAIN` e o CTA).
-- Fonte Anton (condensada, OFL): `https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/anton/Anton-Regular.ttf`.
-- Texto em caixa alta, branco com contorno azul-marinho 9 px + brilho escuro; números e valores
-  em dourado e maiores; faixa escura desfocada atrás do bloco para ler sobre ambientes claros.
-- Linhas entram uma a uma com "pop" (easeOutBack) nos primeiros 3 s; CTA "COMENTE [CASA]" com a
-  palavra numa pílula dourada que pulsa a cada 1,4 s, abaixo do texto principal.
-- O bloco inteiro fica entre y≈250 e y≈1540 (abaixo disso a interface do Instagram cobre).
-  Recorte cada sprite pelo bbox real (as métricas da Anton deixam vãos enormes entre linhas).
+Pedido: tour de imóvel (vídeo sem fala, só música) com um texto por cima, como prints de Reels
+de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_overlay.py`
+(gera quadros RGBA pelo stdin do ffmpeg; edite as listas `MAIN` e `CTA`).
+- **Versão aprovada é a sóbria** (aprendizado #11): fonte Anton (OFL,
+  `https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/anton/Anton-Regular.ttf`), maiúsculas e
+  minúsculas normais, **tudo branco**, contorno azul-marinho fino (5 px) + sombra suave.
+  Texto principal 78 px a partir de y=520; CTA 58 px logo abaixo, fade aos 3 s.
+- Animação: só fade + subida de 18 px (0,6 s). Nada de pop, pulsar, pílula, faixa escura ou
+  destaque dourado.
+- Bloco entre y≈250 e y≈1540 (abaixo disso a interface do Instagram cobre); margem lateral ≥ 40 px.
 - Áudio original mantido; sem efeitos sonoros (aprendizado #10).
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
@@ -263,6 +263,7 @@ Reels de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_o
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 11 | 2026-12-03 | Texto do tour de imóvel com destaque dourado, letras grandes em caixa alta, selo "CASA" pulsando, faixa escura e entrada com pop: "ficou muito espalhafatoso". | Texto na tela = sóbrio: branco, contorno fino, caixa normal, só fade. "Chamar atenção" para ela não é exagerar no efeito (seção 4g). |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
