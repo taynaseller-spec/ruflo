@@ -242,6 +242,14 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Cortes secos (2026-12-03)
+
+- `hard_cuts: true` no project.json → toda troca de modo (talk/split/full) e de painel é corte seco:
+  sem deslize, focus pull, dissolve, fade ou `zoom_through`. Os sons de entrada/saída continuam
+  marcando o corte. Zooms in/out/punch no apresentador continuam valendo.
+- Com cortes secos, ela pediu efeitos sonoros de volta: `sfx_style: common`, whoosh -9, swipe -14/-15,
+  pop -16 a cada elemento gráfico que aparece, ding -15 nos números/palavra-chave (via `sfx_extra`).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -255,6 +263,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 7 | 2026-11-11 | "Arruma os atrasos na hora que a meia tela sai": o B-roll ficava na tela até o começo da frase seguinte e saía em 0,32 s, o que dava sensação de atraso (não havia quadro congelado; conferi com YDIF). | Saída em 0,18 s, terminando no fim real da voz (detectado na forma de onda). Vale para `build.py` e `build_photo.py`. |
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
+| 11 | 2026-12-03 | V1 do vídeo "quem tem dinheiro entra em consórcio" (referência do Ralf) saiu com transições suaves e sem sons. | Ela pediu cortes secos + efeitos sonoros (seção 4g). Também pediu para intercalar com imagens "do Google": o Google é bloqueado aqui; ofereça Commons (fotos) e peça vídeos na pasta "Vídeos de apoio". |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
 
 ## 6. Pipeline (scripts em `scripts/`)

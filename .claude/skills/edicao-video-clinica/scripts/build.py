@@ -16,7 +16,8 @@ V2=P0.get('sfx_style')=='v2'   # v2 = air/chime/boom/pluck design (SKILL 4e); ki
 STYLES={'v2':{'whoosh':'air','whoosh_soft':'air_soft','whoosh_down':'air_down','thump':'boom','pop':'pluck','ding':'chime'},
         'common':{'whoosh':'whoosh_c','whoosh_soft':'swipe_c','whoosh_down':'swipe_c','thump':'whoosh_c','pop':'pop_c','ding':'ding_c','click':'click'}}  # SKILL 4f
 KIND=lambda k:STYLES.get(P0.get('sfx_style'),{}).get(k,k)
-ZT=P0.get('zoom_through',0)   # full-mode 'zoom through' transition strength (e.g. 0.06); 0 = plain blur dissolve
+HC=bool(P0.get('hard_cuts'))   # 'cortes secos': every mode change is a hard cut, no slide/blur/fade (SKILL 4g)
+ZT=0 if HC else P0.get('zoom_through',0)   # full-mode 'zoom through' transition strength (e.g. 0.06); 0 = plain blur dissolve
 if not os.path.exists('mask2.png'):
     import numpy as np, cv2
     yy=np.clip((np.arange(BH)-CLEAN)/FEATH,0,1); a=1-yy*yy*(3-2*yy)
@@ -69,7 +70,7 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
         if G['full_out'] is not None: sfx.append({'t':e0-0.30,'kind':'whoosh_down','gain':G['full_out'],'seed':i+200})
         f=face_stats(clip,cs,cs+D); Wsrc,Hsrc=faces[clip]['W'],faces[clip]['H']
         ax=(f['cx']/Wsrc) if f else 0.5; ay=((f['cy']-0.1*f['h'])/Hsrc) if f else 0.45
-        K=f"min(clip(T/0.42,0,1),clip(({D:.3f}-T)/0.34,0,1))"
+        K="1" if HC else f"min(clip(T/0.42,0,1),clip(({D:.3f}-T)/0.34,0,1))"
         mz=''; bz=f"1+0.03*on/{n}"
         if ZT:   # zoom through: presenter pushes in under the dissolve, B-roll lands from 1+ZT; mirrored on the way out
             px,py=P0.get('presenter_face',[540,700]); px/=1080; py/=1920
@@ -80,12 +81,12 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
             f"[1:v]fps=30,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=2160:3840,"
             f"zoompan=z='{bz}':x='({ax:.3f}*iw)-({ax:.3f}*iw/zoom)':y='({ay:.3f}*ih)-({ay:.3f}*ih/zoom)':d=1:s=1080x1920:fps=30,setsar=1,format=yuv420p,split[s][s2];"
             f"[s2]gblur=sigma=30[bl];[s][bl]blend=all_expr='A*{K}+B*(1-{K})',format=yuva420p,"
-            f"fade=t=in:st=0:d=0.30:alpha=1,fade=t=out:st={D-0.28:.3f}:d=0.28:alpha=1[top];[m][top]overlay=0:0,format=yuv420p[v]")
+            +("null[top];" if HC else f"fade=t=in:st=0:d=0.30:alpha=1,fade=t=out:st={D-0.28:.3f}:d=0.28:alpha=1[top];")+f"[m][top]overlay=0:0,format=yuv420p[v]")
         cmd=['ffmpeg','-v','error','-y','-ss',str(ss),'-i','main.mov','-ss',str(cs),'-i',clip,'-filter_complex',fc,'-map','[v]','-frames:v',str(n)]+enc+[out]
     else:
         ein_talk = not (prev and prev[2]=='split'); eout_talk = not (nxt and nxt[2]=='split') and not (nxt is None and P0.get('end_split'))
-        cold = i==0 and P0.get('cold_open')   # video opens already in split: no entry animation/sound
-        if cold: pass
+        cold = (i==0 and P0.get('cold_open')) or (HC and i>0)   # video opens already in split: no entry animation/sound
+        if i==0 and P0.get('cold_open'): pass
         elif ein_talk:
             sfx.append({'t':s0-0.30,'kind':'whoosh','gain':G['whoosh'],'seed':i+40})
             if G['pop'] is not None: sfx.append({'t':s0+0.05,'kind':'pop','gain':G['pop'],'seed':i})
@@ -93,10 +94,10 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
         if eout_talk: sfx.append({'t':e0-0.22,'kind':'whoosh_down','gain':G['whoosh_down'],'seed':i+120})
         ein=f"(1-pow(1-clip(t/{TI},0,1),3))" if ein_talk and not cold else "1"
         sx=f"clip((t-{D-TO:.3f})/{TO},0,1)"
-        eout=f"(1-{sx}*{sx}*(3-2*{sx}))" if eout_talk else "1"
-        Kin=f"clip(T/{TI},0,1)" if not cold else "1"; Kout=f"clip(({D:.3f}-T)/{TO},0,1)" if eout_talk else "1"
+        eout=f"(1-{sx}*{sx}*(3-2*{sx}))" if eout_talk and not HC else "1"
+        Kin=f"clip(T/{TI},0,1)" if not cold else "1"; Kout=f"clip(({D:.3f}-T)/{TO},0,1)" if eout_talk and not HC else "1"
         K=f"min({Kin},{Kout})"
-        fades=("null" if cold else f"fade=t=in:st=0:d={TI*0.8:.3f}:alpha=1")+(f",fade=t=out:st={D-TO:.3f}:d={TO}:alpha=1" if eout_talk else "")
+        fades=("null" if cold else f"fade=t=in:st=0:d={TI*0.8:.3f}:alpha=1")+(f",fade=t=out:st={D-TO:.3f}:d={TO}:alpha=1" if eout_talk and not HC else "")
         inputs=['-ss',str(ss),'-i','main.mov','-ss',str(cs),'-i',clip,'-loop','1','-i','mask2.png']
         fc=(f"[0:v]scale=1080:1920,setsar=1,fps=30,setpts=PTS-STARTPTS,split[p][pb];"
             f"[pb]scale=270:480,gblur=sigma=10,scale=1080:1920,eq=brightness=-0.06[bgv];"
