@@ -256,13 +256,14 @@ de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_overlay
 Referência: Reels de corretor com texto de story do Instagram. Script: `scripts/text_overlay_neon.py`.
 - Fonte Barlow Semi Condensed Bold (OFL,
   `https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf`),
-  92–96 px, caixa normal. Preenchimento branco-azulado `(236,252,255)`, contorno azul-escuro
-  5 px, **brilho ciano** em volta (MaxFilter 5 + blur 9).
-- **Estrelinhas cintilando** (4 pontas, núcleo branco, halo dourado, raio 56 px): duas por bloco,
-  pulando para um ponto aleatório do texto a cada 0,9 s (cresce, gira 45°, some).
-- Texto entra em blocos (fade 0,25 s): gancho em 2 blocos (topo y≈290 e y≈640, o segundo ~2 s
+  92–96 px, caixa normal, **letras brancas**, contorno azul-marinho 5 px e **brilho azul-escuro**
+  `(18,60,170)` em volta. O brilho ciano claro foi recusado ("azul mais escuro").
+- **Sem estrelinhas** (recusadas). Elemento aprovado no lugar: **casinha em traço** (branca, mesmo
+  contorno e brilho), 120 px, centralizada ~105 px acima do 1.º bloco de cada fase, flutuando
+  ±8 px (ciclo 2,4 s) e entrando com leve crescimento.
+- Texto entra em blocos (fade 0,25 s): gancho em 2 blocos (y≈400 e y≈750, o segundo ~2 s
   depois) e **troca para o CTA no primeiro corte de cena** (detecte com `select='gt(scene,0.05)'`),
-  CTA centralizado y≈760 até o fim. A palavra do CTA (CASA) em dourado suave.
+  CTA centralizado y≈800 até o fim. A palavra do CTA (CASA) em dourado suave.
 - Linhas com no máximo ~22 caracteres a 92 px (quebre "comprometendo / inicialmente apenas 15%").
 
 ## 5. Registro de aprendizados (erros e correções da usuária)

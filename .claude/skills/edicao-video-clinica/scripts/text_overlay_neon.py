@@ -8,10 +8,10 @@ DUR = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
 FONT = sys.argv[2] if len(sys.argv) > 2 else "fonts/BarlowSCB.ttf"
 PREVIEW = sys.argv[3:]
 
-FILL = (236, 252, 255)
+FILL = (255, 255, 255)
 GOLD = (255, 214, 110)
-EDGE = (8, 30, 48)
-GLOW = (70, 215, 255)
+EDGE = (4, 14, 40)
+GLOW = (18, 60, 170)
 
 
 def block(lines, size):
@@ -28,7 +28,7 @@ def block(lines, size):
             x += f.getlength(t)
     a = txt.split()[3]
     glow = Image.new("RGBA", (W, h), GLOW + (0,))
-    glow.putalpha(a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * 1.3))))
+    glow.putalpha(a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * 1.6))))
     out = Image.alpha_composite(glow, txt)
     l, t, r, b = a.getbbox()
     return out.crop((0, t - 40, W, b + 40)), (l, 40, r, b - t + 40)
@@ -54,7 +54,26 @@ def star(r):
     return Image.alpha_composite(gl, core)
 
 
-STAR = star(56)
+STAR = None
+
+
+def house_icon(sz=120, st=9):
+    s = sz + 80
+    m = Image.new("L", (s, s)); d = ImageDraw.Draw(m)
+    o = 40; x0, x1 = o + sz * 0.16, o + sz * 0.84; yr, yb = o + sz * 0.46, o + sz * 0.95
+    d.line([(o + sz * 0.02, yr + 6), (o + sz / 2, o + sz * 0.06), (o + sz * 0.98, yr + 6)], fill=255, width=st, joint="curve")
+    d.line([(x0, yr - 4), (x0, yb), (x1, yb), (x1, yr - 4)], fill=255, width=st, joint="curve")
+    d.rounded_rectangle([o + sz * 0.41, o + sz * 0.64, o + sz * 0.59, yb], radius=4, outline=255, width=st - 2)
+    edge = m.filter(ImageFilter.MaxFilter(11))
+    out = Image.new("RGBA", (s, s), GLOW + (0,))
+    out.putalpha(edge.filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, int(v * 1.6))))
+    e = Image.new("RGBA", (s, s), EDGE + (0,)); e.putalpha(edge)
+    out = Image.alpha_composite(out, e)
+    f = Image.new("RGBA", (s, s), FILL + (0,)); f.putalpha(m)
+    return Image.alpha_composite(out, f)
+
+
+HOUSE = house_icon()
 
 # ---- content / timing -----------------------------------------------------
 CUT = 11.1  # scene change in the tour -> switch to CTA (like the reference)
@@ -62,9 +81,9 @@ B1 = block(["Imagine construir um", "patrimônio de R$ 1 milhão"], 92)
 B2 = block(["comprometendo", "inicialmente apenas 15%", "da sua renda familiar"], 92)
 CT = block([[("Comente ", FILL), ("CASA", GOLD), (" que eu", FILL)], "simulo o seu caso", "no direct"], 96)
 ITEMS = [  # image, bbox-in-image, top y, t_in, t_out
-    (B1, 290, 0.25, CUT),
-    (B2, 640, 2.3, CUT),
-    (CT, 760, CUT + 0.15, 99),
+    (B1, 400, 0.25, CUT),
+    (B2, 750, 2.3, CUT),
+    (CT, 800, CUT + 0.15, 99),
 ]
 
 
@@ -100,9 +119,12 @@ def frame(t):
             continue
         a = min(1.0, (t - t0) / 0.25) * min(1.0, max(0.0, (t1 - t) / 0.2))
         c.alpha_composite(fade(im, a), (0, y0))
-        if t - t0 > 0.3:
-            sparkle(c, bbox, y0, t - t0, i)
-            sparkle(c, bbox, y0, t - t0 + 0.45, i + 50)
+        if i != 1:  # house icon above the first block of each phase
+            bob = 8 * math.sin(2 * math.pi * (t - t0) / 2.4)
+            pop = min(1.0, (t - t0) / 0.35)
+            sc = 0.7 + 0.3 * (1 - (1 - pop) ** 3)
+            hi = HOUSE.resize((int(HOUSE.width * sc), int(HOUSE.height * sc)), Image.BICUBIC)
+            c.alpha_composite(fade(hi, a), (int(W / 2 - hi.width / 2), int(y0 - 105 - hi.height / 2 + bob)))
     return c
 
 
