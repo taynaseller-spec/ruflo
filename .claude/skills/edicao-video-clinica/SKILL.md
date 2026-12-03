@@ -235,6 +235,28 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Vídeo de "níveis de projeção" (queixo) a partir de referência (2026-12-03)
+
+Pedido: "igual, mas não idêntico" a uma referência (perfil de ator com o queixo alterado em
+−12/−8/−4/0/+4/+8/+12 mm, miniatura com a medida, cursor clicando, grade final).
+- **Nunca usar o rosto da pessoa real da referência** (nem outra pessoa real sem autorização).
+  Ela escolheu **pessoa fictícia gerada por IA** (Canva `generate-image`), com o selo
+  "PESSOA FICTÍCIA / IMAGEM CRIADA POR IA" e "ALTERAÇÃO DIGITAL" na tela.
+- Alta resolução do Canva: o thumbnail é 112 px e a URL é assinada. Sem créditos para
+  `create-design`, funcionou: `copy-design` de um doc com foto → `update_fill` com o media id →
+  commit → exportar **PDF** → `pdfimages -all` (sai a imagem original, 1536x2720).
+- Escolhas dela: **português, sem voz** (só texto na tela) e **efeitos discretos** (click do cursor
+  -17, pop -21 a cada medida). Sem trilha: ela coloca a música no app.
+- Deformação (`scripts/projecao/warp.py`): deslocamento horizontal suave de queixo + mandíbula
+  (5,5 px/mm), o lábio inferior acompanha só 30% e a emenda segue a **linha entre os lábios**
+  (com 60% e emenda reta apareceu uma cunha no lábio e uma linha na bochecha). O "0 mm" é o queixo
+  alinhado ao lábio inferior (`BASE_PX`). As coordenadas são do rosto gerado: remedir para outro rosto.
+- `scripts/projecao/render.py`: quadros em PIL → ffmpeg; o queixo **muda animado** (0,5 s) a cada
+  clique; legenda em pílula creme (nome do nível em mono + frase em Instrument Serif itálico).
+- Troca de cor do fundo (`scripts/projecao/recolor.py`): alfa suave por distância de cor,
+  preserva a luz; depois neutralize o **reflexo azul** que o fundo antigo deixa no cabelo,
+  inclusive nas pontas finas dos fios.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -249,6 +271,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 11 | 2026-12-03 | No vídeo de projeção do queixo, o fundo azul-acinzentado copiado da referência não agradou: ela pediu para trocar a cor do fundo e escolheu bege/nude. | Em vídeos "igual à referência", não copie a paleta: ofereça cores próprias da marca/clínica (bege #D9C8B4 aprovado). Textos em marrom-espresso sobre o bege. (Seção 4g) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
