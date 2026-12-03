@@ -184,7 +184,7 @@ O padrão vale para **qualquer cliente**, não só a clínica (ex.: consultor de
   ("isso é uma grande oportunidade", "o juro não entra no consórcio") ficam com o rosto em tela
   cheia.
 - `presenter_shift` é calculado para cada apresentador: topo da cabeça ≈ 840 px na meia tela
-  (foi 470 para a Dra. Cíntia e 230 para o consultor).
+  (foi 470 para a Dra. Cintia e 230 para o consultor).
 
 ## 4d. Pedido com zoom in/out, pop, ding, click (2026-11-12)
 
@@ -235,6 +235,31 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Corte seco + destaque no rosto (2026-12-03)
+
+- **"Corte seco" / "sem aquele sobe e desce"** = `"hard_cut": true` no project.json: a meia tela
+  entra e sai num corte reto (a apresentadora já está deslocada no 1.º quadro do split, sem
+  deslize, sem focus pull, sem fade), `split→split` troca o painel no corte e o `full` entra/sai
+  sem dissolve (fica só o push-in de 3%). O início continua sempre em meia tela.
+- **Nome da doutora: "Cintia", SEM acento** (em legenda, cartão de nome e `keep_case`).
+- **Destaque no rosto** ("contorno da mandíbula", "pele luminosa", "brilho", "estrutura"):
+  use um close **frontal** em `full` e, depois do build, rode `scripts/landmarks.py` no segmento
+  renderizado e `scripts/highlight.py seg.mp4 lm.json out.mp4 jaw|glow t_inicio t_desenho`
+  (tempos relativos ao segmento, sincronizados com a palavra). `jaw` = linha branca quente com
+  brilho, desenhada do queixo para os lados até o ângulo da mandíbula, acompanhando o rosto;
+  `glow` = brilho suave nas maçãs + estrelinhas cintilando. Guarde o original em `raw/` e depois
+  rode `build.py <wd> none` para reconcatenar. Close de perfil não serve (cabelo cobre a
+  mandíbula e o detector perde o rosto).
+- `title_y` posiciona o título (padrão 735). Ponha-o entre o queixo do B-roll e o topo da cabeça
+  da apresentadora (no vídeo da Nicole Kidman: 872, 3 linhas, sobre o degradê).
+- Cabelo volumoso: o detector subestima o topo da cabeça. Confira a folha de quadros e use
+  `crop_y` (ex.: 100) para dar respiro. Se o próprio clipe já corta o cabelo, troque o trecho.
+- Detecte os cortes dos clipes de apoio também (YDIF > 5× mediana) e não deixe um trecho
+  atravessar troca de plano. Clipes de fã (edits rápidos) podem ir em meia tela como montagem.
+- Transcrição: confira nomes de tratamento ("bioestimuladores", "skinbooster") e palavras
+  estranhas do whisper ("aponcar" → "apontar"); avise a usuária quando inferir uma palavra.
+- Exemplo completo: `project.kidman.example.json`.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -249,6 +274,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 11 | 2026-12-03 | Vídeo da Nicole Kidman: ela pediu meia tela + tela cheia com **corte seco**, sem "o trem de sobe e desce" (deslize da apresentadora), legenda padrão, "Cintia" sem acento, o vídeo de 1998 (pasta Apoio antes) na hora do "1998" e **destaque desenhado na mandíbula** da Nicole. | `hard_cut` + destaque com `highlight.py` (seção 4g). Entregue sem efeitos sonoros (regra #10). |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
@@ -262,7 +288,7 @@ ffmpeg -i $WD/main.mov -ac 1 -ar 16000 $WD/audio.wav
 HF_HUB_DISABLE_XET=1 python3 -I scripts/transcribe.py $WD/audio.wav medium $WD/words.json
 python3 -I scripts/faces.py $WD/faces.json $WD/br/*.mp4      # rode de dentro de $WD (caminhos br/...)
 # rosto da apresentadora (para presenter_shift): reduza o main.mov e rode faces.py nele
-# escreva $WD/project.json (modelo: project.example.json = vídeo aprovado da Dra. Cíntia)
+# escreva $WD/project.json (modelo: project.example.json = vídeo aprovado da Dra. Cintia)
 python3 -I scripts/build.py $WD            # all | none (só re-mixa/legenda) | 3,5 (re-renderiza segmentos)
 ```
 

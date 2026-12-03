@@ -16,6 +16,7 @@ V2=P0.get('sfx_style')=='v2'   # v2 = air/chime/boom/pluck design (SKILL 4e); ki
 STYLES={'v2':{'whoosh':'air','whoosh_soft':'air_soft','whoosh_down':'air_down','thump':'boom','pop':'pluck','ding':'chime'},
         'common':{'whoosh':'whoosh_c','whoosh_soft':'swipe_c','whoosh_down':'swipe_c','thump':'whoosh_c','pop':'pop_c','ding':'ding_c','click':'click'}}  # SKILL 4f
 KIND=lambda k:STYLES.get(P0.get('sfx_style'),{}).get(k,k)
+HARD=P0.get('hard_cut',False)   # corte seco everywhere: no slide, no focus pull, no dissolves (SKILL 4g)
 ZT=P0.get('zoom_through',0)   # full-mode 'zoom through' transition strength (e.g. 0.06); 0 = plain blur dissolve
 if not os.path.exists('mask2.png'):
     import numpy as np, cv2
@@ -69,7 +70,7 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
         if G['full_out'] is not None: sfx.append({'t':e0-0.30,'kind':'whoosh_down','gain':G['full_out'],'seed':i+200})
         f=face_stats(clip,cs,cs+D); Wsrc,Hsrc=faces[clip]['W'],faces[clip]['H']
         ax=(f['cx']/Wsrc) if f else 0.5; ay=((f['cy']-0.1*f['h'])/Hsrc) if f else 0.45
-        K=f"min(clip(T/0.42,0,1),clip(({D:.3f}-T)/0.34,0,1))"
+        K="1" if HARD else f"min(clip(T/0.42,0,1),clip(({D:.3f}-T)/0.34,0,1))"
         mz=''; bz=f"1+0.03*on/{n}"
         if ZT:   # zoom through: presenter pushes in under the dissolve, B-roll lands from 1+ZT; mirrored on the way out
             px,py=P0.get('presenter_face',[540,700]); px/=1080; py/=1920
@@ -80,11 +81,13 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
             f"[1:v]fps=30,setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=2160:3840,"
             f"zoompan=z='{bz}':x='({ax:.3f}*iw)-({ax:.3f}*iw/zoom)':y='({ay:.3f}*ih)-({ay:.3f}*ih/zoom)':d=1:s=1080x1920:fps=30,setsar=1,format=yuv420p,split[s][s2];"
             f"[s2]gblur=sigma=30[bl];[s][bl]blend=all_expr='A*{K}+B*(1-{K})',format=yuva420p,"
-            f"fade=t=in:st=0:d=0.30:alpha=1,fade=t=out:st={D-0.28:.3f}:d=0.28:alpha=1[top];[m][top]overlay=0:0,format=yuv420p[v]")
+            +("null[top];" if HARD else f"fade=t=in:st=0:d=0.30:alpha=1,fade=t=out:st={D-0.28:.3f}:d=0.28:alpha=1[top];")+
+            f"[m][top]overlay=0:0,format=yuv420p[v]")
         cmd=['ffmpeg','-v','error','-y','-ss',str(ss),'-i','main.mov','-ss',str(cs),'-i',clip,'-filter_complex',fc,'-map','[v]','-frames:v',str(n)]+enc+[out]
     else:
         ein_talk = not (prev and prev[2]=='split'); eout_talk = not (nxt and nxt[2]=='split')
         cold = i==0 and P0.get('cold_open')   # video opens already in split: no entry animation/sound
+        if HARD: cold=True; eout_talk=False   # corte seco: split enters/leaves on a straight cut (SKILL 4g)
         if cold: pass
         elif ein_talk:
             sfx.append({'t':s0-0.30,'kind':'whoosh','gain':G['whoosh'],'seed':i+40})
@@ -104,7 +107,7 @@ for i,(s0,e0,mode,clip,cs) in enumerate(plan):
             f"[2:v]format=gray,split[m1][m2];"+panel(1,clip,cs,D,'pn',((1 if not cold else 0)+(2 if eout_talk else 0)) if ein_talk else 0)+";"
             f"[pn]split[ps][pq];[pq]gblur=sigma=28[pbl];[ps][pbl]blend=all_expr='A*{K}+B*(1-{K})',format=rgba[pk];"
             f"[pk][m1]alphamerge,{fades}[top];")
-        if not ein_talk:
+        if not ein_talk and not HARD:
             pcs=prev[4]+(fr(prev[1])-fr(prev[0]))/FPS
             inputs+=['-ss',str(pcs),'-i',prev[3]]
             fc+=panel(3,prev[3],prev[4],(fr(prev[1])-fr(prev[0]))/FPS,'pp')+";[pp]format=rgba[pp2];[pp2][m2]alphamerge[ptop];[base][ptop]overlay=0:0[base2];[base2][top]overlay=0:0,format=yuv420p[v]"
@@ -135,7 +138,7 @@ for k,w in enumerate(words):
 NC=P0.get("name_card")
 if P0.get("title_lines"):
     title="\\N".join(P0["title_lines"]); TE=P0.get("title_end",6.25)
-    ev.append(f"Dialogue: 2,{ts(0)},{ts(TE)},Title,,0,0,0,,{{\\pos(540,735)\\fad(150,200)}}{title}")
+    ev.append(f"Dialogue: 2,{ts(0)},{ts(TE)},Title,,0,0,0,,{{\\pos(540,{P0.get("title_y",735)})\\fad(150,200)}}{title}")
 if NC:
     ev.append(f"Dialogue: 2,{ts(NC['start'])},{ts(NC['end'])},Name,,0,0,0,,{{\\pos(540,1640)\\fad(300,300)}}{NC['name']}")
     ev.append(f"Dialogue: 2,{ts(NC['start'])},{ts(NC['end'])},Role,,0,0,0,,{{\\pos(540,1724)\\fad(300,300)}}{NC['role']}")
