@@ -257,6 +257,16 @@ Pedido: "igual, mas não idêntico" a uma referência (perfil de ator com o quei
   preserva a luz; depois neutralize o **reflexo azul** que o fundo antigo deixa no cabelo,
   inclusive nas pontas finas dos fios.
 
+- **V2 com a voz dela** (`scripts/projecao/render_voz.py`): o áudio vem do vídeo da pasta
+  `Vídeo cortado` (só o áudio; a imagem dela entra depois, como vídeo redondo pequeno no canto).
+  Cada nível começa na palavra falada ("mandíbula muito recuada"...), legenda em blocos curtos da
+  fala (sem palavra sozinha), grade final em "isso é só uma referência", cartão do nome quando ela
+  se apresenta. **Legenda e elementos acima de y≈1590**: os ~330 px de baixo ficam livres para o
+  vídeo redondo. **Abertura com os queixos trocando rápido** (~0,18 s cada, medida grande ao lado)
+  nos primeiros 3 s para prender a atenção.
+- Mix: voz `loudnorm I=-14` + efeitos; use `apad` + `atrim` no total (o `-shortest` com `amix`
+  cortou o vídeo em 72 s).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -272,6 +282,7 @@ Pedido: "igual, mas não idêntico" a uma referência (perfil de ator com o quei
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
 | 11 | 2026-12-03 | No vídeo de projeção do queixo, o fundo azul-acinzentado copiado da referência não agradou: ela pediu para trocar a cor do fundo e escolheu bege/nude. | Em vídeos "igual à referência", não copie a paleta: ofereça cores próprias da marca/clínica (bege #D9C8B4 aprovado). Textos em marrom-espresso sobre o bege. (Seção 4g) |
+| 12 | 2026-12-03 | V1 do vídeo da mandíbula: sem voz, legenda embaixo e abertura parada. | Sincronizar com o áudio do vídeo cortado dela; nada na faixa de baixo (ela põe o vídeo redondo dela no canto); abrir trocando os queixos rápido, como a referência. (Seção 4g) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
