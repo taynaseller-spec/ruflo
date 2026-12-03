@@ -73,16 +73,16 @@ def house_icon(sz=120, st=9):
     return Image.alpha_composite(out, f)
 
 
-HOUSE = house_icon()
+HOUSE = house_icon(104, 8)
 
 # ---- content / timing -----------------------------------------------------
 CUT = 11.1  # scene change in the tour -> switch to CTA (like the reference)
-B1 = block(["Imagine construir um", "patrimônio de R$ 1 milhão"], 92)
-B2 = block(["comprometendo", "inicialmente apenas 15%", "da sua renda familiar"], 92)
-CT = block([[("Comente ", FILL), ("CASA", GOLD), (" que eu", FILL)], "simulo o seu caso", "no direct"], 96)
+B1 = block(["Imagine construir um", "patrimônio de R$ 1 milhão"], 80)
+B2 = block(["comprometendo", "inicialmente apenas 15%", "da sua renda familiar"], 80)
+CT = block([[("Comente ", FILL), ("CASA", GOLD), (" que eu", FILL)], "simulo o seu caso", "no direct"], 84)
 ITEMS = [  # image, bbox-in-image, top y, t_in, t_out
     (B1, 400, 0.25, CUT),
-    (B2, 750, 2.3, CUT),
+    (B2, 720, 2.3, CUT),
     (CT, 800, CUT + 0.15, 99),
 ]
 
@@ -124,7 +124,7 @@ def frame(t):
             pop = min(1.0, (t - t0) / 0.35)
             sc = 0.7 + 0.3 * (1 - (1 - pop) ** 3)
             hi = HOUSE.resize((int(HOUSE.width * sc), int(HOUSE.height * sc)), Image.BICUBIC)
-            c.alpha_composite(fade(hi, a), (int(W / 2 - hi.width / 2), int(y0 - 105 - hi.height / 2 + bob)))
+            c.alpha_composite(fade(hi, a), (int(W / 2 - hi.width / 2), int(y0 - 92 - hi.height / 2 + bob)))
     return c
 
 
