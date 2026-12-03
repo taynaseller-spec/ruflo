@@ -8,7 +8,7 @@ Q = sys.argv[1]
 OUT = sys.argv[2]
 FPS, CW, CH = 30, 1080, 1920
 TOTAL = 74.9
-CAP_Y = 1440            # legenda alta: canto de baixo livre para o vídeo redondo da Dra.
+CAP_Y = 1340            # legenda alta: canto de baixo livre para o vídeo redondo da Dra.
 ESP = (58, 42, 32)          # espresso
 CREAM = (246, 239, 230)
 F = Q + '/fonts/'
@@ -23,7 +23,7 @@ SH, SW = SRC.shape[:2]
 yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32)
 FB = W.field(SH, SW, 0.0)
 FD = W.field(SH, SW, 1.0) - FB
-S, DX, DY = 0.72, -308, 235           # posição do perfil na tela
+S, DX, DY = 0.72, -308, 135           # posição do perfil na tela
 M = np.float32([[S, 0, DX], [0, S, DY]])
 TH = (880, 1080, 560)                  # recorte da miniatura no original (x, y, lado)
 
@@ -115,14 +115,14 @@ def fade_rgba(im, a):
 # ---------- título ----------
 def title_layer():
     L = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-    a, b = inter(54), serif_i(66)
+    a, b = inter(63), serif_i(78)
     lines = [[('Os diferentes níveis de', a)], [('projeção da ', b), ('mandíbula', b)]]
-    y = 300
+    y = 200
     for ln in lines:
         w = sum(d.textlength(s, font=f) for s, f in ln); x = (CW - w) / 2
         for s, f in ln:
             d.text((x, y + (6 if f is a else 0)), s, font=f, fill=ESP + (255,), anchor='la'); x += d.textlength(s, font=f)
-        y += 74
+        y += 86
     return L
 TITLE = title_layer()
 
@@ -160,7 +160,7 @@ def cursor(L, x, y, sc, a):
 
 def label_mm(v): return ('0 mm' if v == 0 else f'{v:+d} mm').replace('-', '−')
 
-TX, TY = 720, 900      # miniatura (mais alta)
+TX, TY = 720, 800      # miniatura (mais alta)
 def frame(t):
     mm = mm_at(t)
     base, thumb = warped(mm)
@@ -230,7 +230,7 @@ def frame(t):
             _, th = warped(float(v))
             s2 = int(sz * (0.9 + 0.1 * eout(ti)))
             x = (CW - (3 * sz + 2 * gap)) // 2 + c * (sz + gap) + sz // 2
-            y = 540 + r * (sz + 75) + sz // 2
+            y = 470 + r * (sz + 75) + sz // 2
             G.alpha_composite(fade_rgba(shadow((s2, s2), 38, 14, 50), ti), (x - s2 // 2 - 40, y - s2 // 2 - 40))
             G.alpha_composite(fade_rgba(rounded(th.resize((s2, s2)), 38), ti), (x - s2 // 2, y - s2 // 2))
             text_center(gd, (x, y + sz // 2 + 30), label_mm(v).upper(), mono(26), ESP + (int(255 * ti),), spacing=2)

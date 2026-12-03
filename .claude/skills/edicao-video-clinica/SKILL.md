@@ -284,6 +284,7 @@ Pedido: "igual, mas não idêntico" a uma referência (perfil de ator com o quei
 | 11 | 2026-12-03 | No vídeo de projeção do queixo, o fundo azul-acinzentado copiado da referência não agradou: ela pediu para trocar a cor do fundo e escolheu bege/nude. | Em vídeos "igual à referência", não copie a paleta: ofereça cores próprias da marca/clínica (bege #D9C8B4 aprovado). Textos em marrom-espresso sobre o bege. (Seção 4g) |
 | 12 | 2026-12-03 | V1 do vídeo da mandíbula: sem voz, legenda embaixo e abertura parada. | Sincronizar com o áudio do vídeo cortado dela; nada na faixa de baixo (ela põe o vídeo redondo dela no canto); abrir trocando os queixos rápido, como a referência. (Seção 4g) |
 | 13 | 2026-12-03 | V2 da mandíbula tinha legenda da fala e cartão de nome. | Ela pediu para tirar a legenda: neste formato, só o **nome de cada nível** ("mandíbula muito recuada"…) na pílula, sem legenda da fala, sem cartão de nome. |
+| 14 | 2026-12-03 | V3 da mandíbula: rosto baixo demais e título pequeno. | Título maior (Inter 63 + Instrument Serif itálico 78, topo em y=200) e perfil 100 px mais alto (DY=135); miniatura, nome e grade sobem junto. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
