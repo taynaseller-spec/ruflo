@@ -235,6 +235,20 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Texto fixo na tela estilo "simulação de financiamento" (2026-12-03)
+
+Pedido: tour de imóvel (vídeo sem fala, só música) com um texto chamativo por cima, como prints de
+Reels de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_overlay.py`
+(gera quadros RGBA pelo stdin do ffmpeg; edite as listas `MAIN` e o CTA).
+- Fonte Anton (condensada, OFL): `https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/anton/Anton-Regular.ttf`.
+- Texto em caixa alta, branco com contorno azul-marinho 9 px + brilho escuro; números e valores
+  em dourado e maiores; faixa escura desfocada atrás do bloco para ler sobre ambientes claros.
+- Linhas entram uma a uma com "pop" (easeOutBack) nos primeiros 3 s; CTA "COMENTE [CASA]" com a
+  palavra numa pílula dourada que pulsa a cada 1,4 s, abaixo do texto principal.
+- O bloco inteiro fica entre y≈250 e y≈1540 (abaixo disso a interface do Instagram cobre).
+  Recorte cada sprite pelo bbox real (as métricas da Anton deixam vãos enormes entre linhas).
+- Áudio original mantido; sem efeitos sonoros (aprendizado #10).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
