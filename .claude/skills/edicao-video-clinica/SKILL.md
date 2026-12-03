@@ -251,6 +251,20 @@ de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_overlay
 - Bloco entre y≈250 e y≈1540 (abaixo disso a interface do Instagram cobre); margem lateral ≥ 40 px.
 - Áudio original mantido; sem efeitos sonoros (aprendizado #10).
 
+## 4h. Texto estilo "story com brilho" (pasta Referência nova, 2026-12-03)
+
+Referência: Reels de corretor com texto de story do Instagram. Script: `scripts/text_overlay_neon.py`.
+- Fonte Barlow Semi Condensed Bold (OFL,
+  `https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf`),
+  92–96 px, caixa normal. Preenchimento branco-azulado `(236,252,255)`, contorno azul-escuro
+  5 px, **brilho ciano** em volta (MaxFilter 5 + blur 9).
+- **Estrelinhas cintilando** (4 pontas, núcleo branco, halo dourado, raio 56 px): duas por bloco,
+  pulando para um ponto aleatório do texto a cada 0,9 s (cresce, gira 45°, some).
+- Texto entra em blocos (fade 0,25 s): gancho em 2 blocos (topo y≈290 e y≈640, o segundo ~2 s
+  depois) e **troca para o CTA no primeiro corte de cena** (detecte com `select='gt(scene,0.05)'`),
+  CTA centralizado y≈760 até o fim. A palavra do CTA (CASA) em dourado suave.
+- Linhas com no máximo ~22 caracteres a 92 px (quebre "comprometendo / inicialmente apenas 15%").
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
