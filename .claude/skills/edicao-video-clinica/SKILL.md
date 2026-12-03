@@ -244,6 +244,8 @@ de corretor ("Entrada / Financiamento / Parcela"). Script: `scripts/text_overlay
   `https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/anton/Anton-Regular.ttf`), maiúsculas e
   minúsculas normais, **tudo branco**, contorno azul-marinho fino (5 px) + sombra suave.
   Texto principal 78 px a partir de y=520; CTA 58 px logo abaixo, fade aos 3 s.
+- Única exceção de cor: a palavra do CTA (ex.: CASA) em dourado suave `(246,205,96)`, mesmo
+  tamanho e fonte, sem caixa nem animação (pedido "pequeno destaque", aprovado em 2026-12-03).
 - Animação: só fade + subida de 18 px (0,6 s). Nada de pop, pulsar, pílula, faixa escura ou
   destaque dourado.
 - Bloco entre y≈250 e y≈1540 (abaixo disso a interface do Instagram cobre); margem lateral ≥ 40 px.

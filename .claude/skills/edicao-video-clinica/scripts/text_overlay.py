@@ -10,7 +10,7 @@ NAVY = (12, 24, 44)
 
 MAIN = ["Imagine construir um", "patrimônio de R$ 1 milhão", "comprometendo inicialmente",
         "apenas 15% da sua", "renda familiar."]
-CTA = ["Comente CASA que eu simulo", "o seu caso no direct"]
+CTA = [[("Comente ", "white"), ("CASA", (246, 205, 96)), (" que eu simulo", "white")], "o seu caso no direct"]
 
 
 def block(lines, size, stroke, lead):
@@ -21,8 +21,12 @@ def block(lines, size, stroke, lead):
     txt = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(txt)
     for i, ln in enumerate(lines):
-        d.text((W / 2, 60 + i * lh), ln, font=f, anchor="ma", fill="white",
-               stroke_width=stroke, stroke_fill=NAVY)
+        segs = ln if isinstance(ln, list) else [(ln, "white")]
+        x = W / 2 - sum(f.getlength(t) for t, _ in segs) / 2
+        for t, col in segs:
+            d.text((x, 60 + i * lh), t, font=f, anchor="la", fill=col,
+                   stroke_width=stroke, stroke_fill=NAVY)
+            x += f.getlength(t)
     sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sh.putalpha(txt.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.55)))
     out = Image.alpha_composite(sh, txt)
