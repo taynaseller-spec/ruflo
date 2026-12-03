@@ -283,6 +283,7 @@ Pedido: "igual, mas não idêntico" a uma referência (perfil de ator com o quei
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
 | 11 | 2026-12-03 | No vídeo de projeção do queixo, o fundo azul-acinzentado copiado da referência não agradou: ela pediu para trocar a cor do fundo e escolheu bege/nude. | Em vídeos "igual à referência", não copie a paleta: ofereça cores próprias da marca/clínica (bege #D9C8B4 aprovado). Textos em marrom-espresso sobre o bege. (Seção 4g) |
 | 12 | 2026-12-03 | V1 do vídeo da mandíbula: sem voz, legenda embaixo e abertura parada. | Sincronizar com o áudio do vídeo cortado dela; nada na faixa de baixo (ela põe o vídeo redondo dela no canto); abrir trocando os queixos rápido, como a referência. (Seção 4g) |
+| 13 | 2026-12-03 | V2 da mandíbula tinha legenda da fala e cartão de nome. | Ela pediu para tirar a legenda: neste formato, só o **nome de cada nível** ("mandíbula muito recuada"…) na pílula, sem legenda da fala, sem cartão de nome. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 

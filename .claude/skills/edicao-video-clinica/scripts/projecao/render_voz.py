@@ -203,14 +203,14 @@ def frame(t):
     im.alpha_composite(L)
     # ----- legenda -----
     cap = None
-    name = ''
-    for (t0, v, nm) in LEVELS:
-        if t >= t0 - 0.05 and t < GRID_T: name = nm
-    if 65.2 <= t < 67.6: name = 'DRA. CÍNTIA · HARMONIZAÇÃO FACIAL'
-    for (c0, c1, txt) in CAPS:
-        if c0 - 0.05 <= t < c1:
-            a = clamp01((t - c0 + 0.05) / 0.12) * clamp01((c1 - t) / 0.08)
-            cap = caption(name, txt, max(a, 0.001)); break
+    NOMES = ['mandíbula muito recuada', 'mandíbula moderadamente recuada', 'mandíbula levemente recuada',
+             'mandíbula equilibrada', 'mandíbula levemente projetada', 'mandíbula moderadamente projetada',
+             'mandíbula muito projetada']
+    for k, (t0, v, nm) in enumerate(LEVELS):
+        t1 = LEVELS[k + 1][0] if k + 1 < len(LEVELS) else GRID_T
+        if t0 <= t < t1:
+            a = clamp01((t - t0) / 0.2) * clamp01((t1 - t) / 0.15)
+            cap = caption('', NOMES[k], a)
     # abertura: medida grande piscando ao lado do queixo
     f = flick_mm(t)
     if f is not None:
