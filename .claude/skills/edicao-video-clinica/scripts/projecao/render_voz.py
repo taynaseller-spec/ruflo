@@ -238,7 +238,7 @@ def frame(t):
     # ----- grade final -----
     if g > 0:
         G = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); gd = ImageDraw.Draw(G)
-        sz, gap = 240, 40
+        sz, gap = 222, 40
         pos = [(r, c) for r in range(2) for c in range(3)] + [(2, 1)]
         for i, (r, c) in enumerate(pos):
             ti = clamp01((t - GRID_T - 0.15 - i * 0.09) / 0.3)
@@ -247,7 +247,7 @@ def frame(t):
             _, th = warped(float(v))
             s2 = int(sz * (0.9 + 0.1 * eout(ti)))
             x = (CW - (3 * sz + 2 * gap)) // 2 + c * (sz + gap) + sz // 2
-            y = 470 + r * (sz + 75) + sz // 2
+            y = 450 + r * (sz + 66) + sz // 2
             G.alpha_composite(fade_rgba(shadow((s2, s2), 38, 14, 50), ti), (x - s2 // 2 - 40, y - s2 // 2 - 40))
             G.alpha_composite(fade_rgba(rounded(th.resize((s2, s2)), 38), ti), (x - s2 // 2, y - s2 // 2))
             text_center(gd, (x, y + sz // 2 + 30), label_mm(v).upper(), mono(26), ESP + (int(255 * ti),), spacing=2)
