@@ -8,7 +8,7 @@ Q = sys.argv[1]
 OUT = sys.argv[2]
 FPS, CW, CH = 30, 1080, 1920
 TOTAL = 74.9
-CAP_Y = 1340            # legenda alta: canto de baixo livre para o vídeo redondo da Dra.
+CAP_Y = 1228            # legenda alta: canto de baixo livre para o vídeo redondo da Dra.
 ESP = (58, 42, 32)          # espresso
 CREAM = (246, 239, 230)
 F = Q + '/fonts/'
@@ -150,6 +150,23 @@ def caption(name, line, a):
         d.text((CW / 2, y0 + 50), line, font=fl, fill=ESP + (255,), anchor='mm')
     return fade_rgba(L, a)
 
+def name_card(txt, a):
+    if a <= 0: return None
+    L = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    first, rest = txt.split(' ', 1)
+    for size in range(46, 30, -1):                      # cabe entre o queixo (x 662) e a borda
+        f = serif_i(size)
+        w = int(max(d.textlength(first, font=f), d.textlength(rest, font=f)) + 50)
+        if w <= CW - 12 - 662: break
+    h = 112
+    cx = max(min(TX + 165, CW - 12 - w / 2), 662 + w / 2)
+    x0, y0 = int(cx - w / 2), TY + 500
+    L.alpha_composite(shadow((w, h), 34, 14, 50), (x0 - 40, y0 - 40))
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), 34, fill=CREAM + (236,))
+    d.text((cx, y0 + 34), first, font=f, fill=ESP + (255,), anchor='mm')
+    d.text((cx, y0 + 80), rest, font=f, fill=ESP + (255,), anchor='mm')
+    return fade_rgba(L, a)
+
 CURSOR = [(0, 0), (0, 34), (9, 26), (15, 40), (21, 37), (15, 24), (27, 24)]
 def cursor(L, x, y, sc, a):
     pts = [(x + px * 1.7 * sc, y + py * 1.7 * sc) for px, py in CURSOR]
@@ -160,7 +177,7 @@ def cursor(L, x, y, sc, a):
 
 def label_mm(v): return ('0 mm' if v == 0 else f'{v:+d} mm').replace('-', '−')
 
-TX, TY = 720, 800      # miniatura (mais alta)
+TX, TY = 720, 690      # miniatura (mais alta)
 def frame(t):
     mm = mm_at(t)
     base, thumb = warped(mm)
@@ -194,12 +211,12 @@ def frame(t):
         for i in range(7):
             px = cx - 3 * 34 + i * 34; on = i == k
             r = 8 if on else 5
-            d.ellipse((px - r, TY + 410 - r, px + r, TY + 410 + r), fill=(ESP + (int(255 * ta),)) if on else (150, 120, 95, int(150 * ta)))
+            d.ellipse((px - r, TY + 408 - r, px + r, TY + 408 + r), fill=(ESP + (int(255 * ta),)) if on else (150, 120, 95, int(150 * ta)))
     # selo de transparência
     sa = clamp01((t - 5.9) / 0.5) * (1 - g)
     if sa > 0:
         for j, s in enumerate(('PESSOA FICTÍCIA', 'IMAGEM CRIADA POR IA')):
-            text_center(d, (TX + 165, TY + 462 + j * 28), s, mono(20), (140, 108, 82, int(220 * sa)), spacing=2)
+            text_center(d, (TX + 165, TY + 446 + j * 26), s, mono(20), (140, 108, 82, int(220 * sa)), spacing=2)
     im.alpha_composite(L)
     # ----- legenda -----
     cap = None
@@ -210,7 +227,7 @@ def frame(t):
         t1 = LEVELS[k + 1][0] if k + 1 < len(LEVELS) else GRID_T
         if t0 <= t < t1:
             a = clamp01((t - t0) / 0.2) * clamp01((t1 - t) / 0.15)
-            cap = caption('', NOMES[k], a)
+            cap = name_card(NOMES[k], a)
     # abertura: medida grande piscando ao lado do queixo
     f = flick_mm(t)
     if f is not None:

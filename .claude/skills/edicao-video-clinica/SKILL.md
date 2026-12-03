@@ -285,6 +285,7 @@ Pedido: "igual, mas não idêntico" a uma referência (perfil de ator com o quei
 | 12 | 2026-12-03 | V1 do vídeo da mandíbula: sem voz, legenda embaixo e abertura parada. | Sincronizar com o áudio do vídeo cortado dela; nada na faixa de baixo (ela põe o vídeo redondo dela no canto); abrir trocando os queixos rápido, como a referência. (Seção 4g) |
 | 13 | 2026-12-03 | V2 da mandíbula tinha legenda da fala e cartão de nome. | Ela pediu para tirar a legenda: neste formato, só o **nome de cada nível** ("mandíbula muito recuada"…) na pílula, sem legenda da fala, sem cartão de nome. |
 | 14 | 2026-12-03 | V3 da mandíbula: rosto baixo demais e título pequeno. | Título maior (Inter 63 + Instrument Serif itálico 78, topo em y=200) e perfil 100 px mais alto (DY=135); miniatura, nome e grade sobem junto. |
+| 15 | 2026-12-03 | Ela mostrou onde põe o vídeo redondo dela: círculo de ~460 px, canto inferior direito-centro (x≈520–985, y≈1340–1810). O card central em y=1340 ficou embaixo do círculo; subi para 1228 e ele tampou o queixo. | Nada abaixo de y≈1300 na faixa x 520–985. Nome do nível em **card de 2 linhas na coluna da direita**, entre o queixo (x≥662) e a borda, com fonte que encolhe para caber; conferir com o círculo desenhado na prévia e nos níveis projetados (+8/+12), onde o queixo avança. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
