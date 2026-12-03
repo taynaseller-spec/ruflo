@@ -252,6 +252,11 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 - Nesse vídeo ela tirou a legenda palavra por palavra (`captions: false`) e pediu a frase em tela cheia
   menor "para não cortar na hora de postar": texto de tela cheia com no máximo ~550 px de largura (Inter Black
   50/74/104), centralizado entre y≈800 e 1000.
+- Depois ela mandou vídeos na pasta "Vídeos de apoio" e pediu para intercalar com os gráficos, tirando alguns:
+  vídeos nos trechos mais concretos (abertura, dinheiro, imóvel), gráficos nos conceitos (cartas, contemplação,
+  comparação). `graphics3.py <out> <cena> <dur> <offset>` encurta uma cena pelo início. Para o título (`title_lines`),
+  copie Inter-ExtraBold.otf para a pasta `fonts/`, senão o libass troca de fonte e perde os acentos.
+- A API do Pexels parou de emitir chaves (dez/2026): não peça mais a chave; peça os vídeos na pasta.
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
 

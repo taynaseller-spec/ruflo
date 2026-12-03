@@ -147,15 +147,17 @@ SCENES={k[2:]:v for k,v in globals().items() if k.startswith('s_')}
 def frame(name,t):
     img=bg(t); d=ImageDraw.Draw(img); SCENES[name](img,d,t)
     return img.convert('RGB').resize((W,H),Image.LANCZOS)
-def render(name,dur,out):
+def render(name,dur,out,off=0.0):   # off: start the scene's timeline later (scene shortened at the front)
     n=round((dur+0.7)*FPS)
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
         '-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p',out],stdin=subprocess.PIPE)
-    for i in range(n): p.stdin.write(frame(name,i/FPS).tobytes())
+    for i in range(n): p.stdin.write(frame(name,off+i/FPS).tobytes())
     p.stdin.close(); p.wait()
 if __name__=='__main__':
     if sys.argv[2]=='preview':   # preview.jpg: last frame of every scene
         ims=[frame(k,6.0) for k in SCENES]; o=Image.new('RGB',(W*3,H*((len(ims)+2)//3)))
         for i,im in enumerate(ims): o.paste(im,((i%3)*W,(i//3)*H))
         o.resize((o.width//3,o.height//3)).save(f'{sys.argv[1]}/preview.jpg')
-    else: render(sys.argv[2],float(sys.argv[3]),f'{sys.argv[1]}/g_{sys.argv[2]}.mp4')
+    else:
+        off=float(sys.argv[4]) if len(sys.argv)>4 else 0.0
+        render(sys.argv[2],float(sys.argv[3]),f'{sys.argv[1]}/g_{sys.argv[2]}'+(f'_{sys.argv[4]}' if off else '')+'.mp4',off)
