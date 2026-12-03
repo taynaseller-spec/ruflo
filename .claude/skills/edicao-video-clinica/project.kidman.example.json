@@ -3,18 +3,6 @@
  "presenter_shift": 400,
  "hard_cut": true,
  "sfx": false,
- "title_lines": [
-  "NICOLE KIDMAN",
-  "28 ANOS DEPOIS DE",
-  "PRACTICAL MAGIC"
- ],
- "title_end": 3.7,
- "name_card": {
-  "name": "Dra. Cintia",
-  "role": "HARMONIZAÇÃO FACIAL",
-  "start": 52.9,
-  "end": 57.4
- },
  "keep_case": [
   "Nicole",
   "Kidman.",
@@ -42,8 +30,8 @@
    7.06,
    9.4,
    "full",
-   "br/d4.mp4",
-   8.92
+   "br/d3.mp4",
+   0.2
   ],
   [
    9.4,
@@ -77,8 +65,8 @@
    17.6,
    18.95,
    "full",
-   "br/d1.mp4",
-   8.7
+   "br/d2.mp4",
+   16.0
   ],
   [
    18.95,
@@ -105,8 +93,8 @@
    25.13,
    27.83,
    "split",
-   "br/d1.mp4",
-   13.3
+   "br/d3.mp4",
+   17.52
   ],
   [
    27.83,
@@ -132,12 +120,33 @@
   [
    35.2,
    36.95,
-   "full",
-   "br/d1.mp4",
-   1.2
+   "split",
+   "br/p1.mp4",
+   12.0
   ],
   [
    36.95,
+   38.77,
+   "talk",
+   null,
+   0
+  ],
+  [
+   38.77,
+   41.6,
+   "split",
+   "br/p1.mp4",
+   16.0
+  ],
+  [
+   41.6,
+   43.17,
+   "split",
+   "br/d5.mp4",
+   3.2
+  ],
+  [
+   43.17,
    47.43,
    "talk",
    null,
@@ -152,6 +161,13 @@
   ],
   [
    49.67,
+   51.6,
+   "split",
+   "br/d3.mp4",
+   3.8
+  ],
+  [
+   51.6,
    57.56,
    "talk",
    null,
@@ -173,9 +189,16 @@
   ]
  ],
  "crop_y": {
-  "br/d4.mp4@1": 100,
+  "br/d4.mp4@1": 200,
   "br/d4.mp4@8.92": 100,
-  "br/d4.mp4@11.35": 100
+  "br/d4.mp4@11.35": 200,
+  "br/d3.mp4@17.52": 210,
+  "br/d3.mp4@3.8": 210,
+  "br/d5.mp4@3.2": 650,
+  "br/antes.mp4@8.9": 120,
+  "br/antes.mp4@14": 100,
+  "br/d1.mp4@5.5": 207,
+  "br/d2.mp4@5": 281
  },
- "title_y": 872
+ "captions": false
 }

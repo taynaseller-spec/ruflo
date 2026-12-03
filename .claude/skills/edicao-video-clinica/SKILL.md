@@ -71,8 +71,8 @@ todos.
      no enquadramento original. Close em meia tela sempre corta testa ou queixo.
    - Plano médio (tapete vermelho, corpo inteiro, meio corpo) → **`split`**.
 4. No `split`, o corte vertical é calculado por clipe (`split_crop` em build.py):
-   olhos no terço superior da área limpa (0–660 px), **≥40 px de respiro acima do cabelo
-   (prioridade máxima)**, queixo no máximo 60 px dentro do degradê. Escala = mínima para cobrir
+   olhos no terço superior da área limpa (0–660 px), respiro acima do cabelo
+   (o rosto alto é prioridade: ela pediu "sobe o rosto" — #12; aceite o cabelo encostando no topo), queixo no máximo 60 px dentro do degradê. Escala = mínima para cobrir
    (sem zoom extra, sem esticar, sem bordas).
 5. Se a cabeça já encosta no topo no **próprio clipe original**, ele **não serve para meia tela**:
    use em `full` ou descarte. Nunca cortar cabeça/testa/queixo.
@@ -247,7 +247,8 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   renderizado e `scripts/highlight.py seg.mp4 lm.json out.mp4 jaw|glow t_inicio t_desenho`
   (tempos relativos ao segmento, sincronizados com a palavra). `jaw` = linha branca quente com
   brilho, desenhada do queixo para os lados até o ângulo da mandíbula, acompanhando o rosto;
-  `glow` = brilho suave nas maçãs + estrelinhas cintilando. Guarde o original em `raw/` e depois
+  `glow` = brilho suave nas maçãs + estrelinhas (**ela não gostou**: não use, ver #12).
+  Use **um destaque só** por vídeo, na palavra principal. Guarde o original em `raw/` e depois
   rode `build.py <wd> none` para reconcatenar. Close de perfil não serve (cabelo cobre a
   mandíbula e o detector perde o rosto).
 - `title_y` posiciona o título (padrão 735). Ponha-o entre o queixo do B-roll e o topo da cabeça
@@ -275,6 +276,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
 | 11 | 2026-12-03 | Vídeo da Nicole Kidman: ela pediu meia tela + tela cheia com **corte seco**, sem "o trem de sobe e desce" (deslize da apresentadora), legenda padrão, "Cintia" sem acento, o vídeo de 1998 (pasta Apoio antes) na hora do "1998" e **destaque desenhado na mandíbula** da Nicole. | `hard_cut` + destaque com `highlight.py` (seção 4g). Entregue sem efeitos sonoros (regra #10). |
+| 12 | 2026-12-03 | V2 da Nicole: ela pediu sem legenda e sem título, **mais variedade nos apoios** ("você usou praticamente os mesmos takes", principalmente os vídeos "depois"), tirar o brilho/estrelinhas e o 2.º contorno (ficar só o primeiro destaque da mandíbula), usar os vídeos de procedimento que ela pôs na pasta, e **subir o rosto da Nicole** na meia tela. | Cada trecho de apoio vem de um **plano diferente** (liste os planos de cada clipe pelo YDIF e não repita plano). Destaque: **um só**, na palavra principal (mandíbula); nada de brilho/estrela. Procedimentos (bioestimulador, radiofrequência) em meia tela na fala dos tratamentos (a marca d'água de baixo fica escondida). Na meia tela, rosto do B-roll **mais alto** que o cálculo antigo: +100 px no `crop_y` (pode encostar um pouco o cabelo no topo; o queixo e o pescoço ficam acima do degradê). Sem legenda/título → sem cartão de nome. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
