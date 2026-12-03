@@ -249,6 +249,9 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   marcando o corte. Zooms in/out/punch no apresentador continuam valendo.
 - Com cortes secos, ela pediu efeitos sonoros de volta: `sfx_style: common`, whoosh -9, swipe -14/-15,
   pop -16 a cada elemento gráfico que aparece, ding -15 nos números/palavra-chave (via `sfx_extra`).
+- Nesse vídeo ela tirou a legenda palavra por palavra (`captions: false`) e pediu a frase em tela cheia
+  menor "para não cortar na hora de postar": texto de tela cheia com no máximo ~550 px de largura (Inter Black
+  50/74/104), centralizado entre y≈800 e 1000.
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
