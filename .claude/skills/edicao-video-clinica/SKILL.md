@@ -178,6 +178,13 @@ O padrão vale para **qualquer cliente**, não só a clínica (ex.: consultor de
   (fundo azul com bolhas subindo, sempre em movimento; copo de leite com nível animado, caixa,
   lupa, selos, listas sincronizadas com a fala), uma cena a cada 2–7 s, sincronizada com a
   transcrição. Exemplo: `project.leite.example.json` (vídeo do Nutri Alexandre, 17 cenas).
+- **Estilo "referência Ralf"** (2026-12-03, vídeo "quem tem dinheiro entra em consórcio"): `scripts/graphics3.py`
+  — fundo azul-marinho radial, etiquetas brancas em pílula, blocos 3D dourados/verdes, cartas de crédito
+  brancas com carimbo. Apresentador filmado de longe: pré-zoom 1,2 no `main.mov` inteiro (centrando o rosto)
+  antes do build. `end_split: true` no build.py = o vídeo termina em meia tela, sem transição de saída.
+  Momento de impacto em tela cheia: apresentador desfocado e escurecido + texto grande (dourado na palavra-chave).
+  Busca no Google Imagens é bloqueada pelo modo automático; para vídeos, peça à usuária a pasta "Vídeos de apoio"
+  ou uma chave da API do Pexels (via request_credential).
 - Confira o volume final: a voz + `volume` pode passar de -14 LUFS (chegou a -12,7). Ajuste o
   ganho do mix e meça com `ebur128`.
 - Ritmo: não deixe o apresentador mais de ~10 s seguidos na meia tela. Frases de impacto
