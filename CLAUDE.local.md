@@ -49,3 +49,13 @@ Components: SONA (<0.05ms), MoE (8 experts), HNSW (150x-12,500x), Flash Attentio
 - Vídeos de apoio trocam de take. Antes de usar um trecho, analisar o vídeo e localizar as trocas de take (scene change).
 - Nunca usar um trecho que contenha a troca de um take para outro: o trecho escolhido tem que estar inteiro dentro de um único take.
 - Se o take escolhido for mais curto do que a fala que ele cobre (não chega até o fim da palavra/frase), diminuir um pouco a velocidade do vídeo para ele durar até o final da frase, em vez de deixar entrar o take seguinte.
+
+## Edição de vídeo — padrões fixos
+
+- **Meia tela:** sempre com transição em blur/degradê suave entre a imagem de apoio (em cima) e a pessoa (embaixo). Nunca fazer meia tela com divisão seca, sem essa transição.
+- **Legendas — usamos 2 formatos:**
+  1. Estilo "Boss": fonte serif Playfair Display Bold (~58 px), branca, minúscula, 2 palavras por vez, sombra suave, fade-in curto (~0,12 s). Nunca sobre a cabeça/testa; na meia tela fica perto do microfone.
+  2. Estilo limpo: fonte Montserrat, visual clean.
+  - Nunca deixar duas legendas aparecendo ao mesmo tempo.
+- **Imagens de apoio:** só podem entrar ou sair quando a palavra termina. Nunca cortar no meio de uma palavra.
+- **Cortes:** sempre cortes secos (sem transição animada).
