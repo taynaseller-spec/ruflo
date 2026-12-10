@@ -43,3 +43,9 @@ npx claude-flow@v3alpha hooks worker list
 4-step pipeline: RETRIEVE (HNSW) → JUDGE (verdicts) → DISTILL (LoRA) → CONSOLIDATE (EWC++)
 
 Components: SONA (<0.05ms), MoE (8 experts), HNSW (150x-12,500x), Flash Attention (2.49x-7.47x)
+
+## Edição de vídeo — regra para vídeos de apoio (B-roll)
+
+- Vídeos de apoio trocam de take. Antes de usar um trecho, analisar o vídeo e localizar as trocas de take (scene change).
+- Nunca usar um trecho que contenha a troca de um take para outro: o trecho escolhido tem que estar inteiro dentro de um único take.
+- Se o take escolhido for mais curto do que a fala que ele cobre (não chega até o fim da palavra/frase), diminuir um pouco a velocidade do vídeo para ele durar até o final da frase, em vez de deixar entrar o take seguinte.
