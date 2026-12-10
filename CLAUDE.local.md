@@ -54,8 +54,8 @@ Components: SONA (<0.05ms), MoE (8 experts), HNSW (150x-12,500x), Flash Attentio
 
 - **Meia tela:** sempre com transição em blur/degradê suave entre a imagem de apoio (em cima) e a pessoa (embaixo). Nunca fazer meia tela com divisão seca, sem essa transição.
 - **Legendas — usamos 2 formatos:**
-  1. Estilo "Boss": fonte serif Playfair Display Bold (~58 px), branca, minúscula, 2 palavras por vez, sombra suave, fade-in curto (~0,12 s). Nunca sobre a cabeça/testa; na meia tela fica perto do microfone.
-  2. Estilo limpo: fonte Montserrat, visual clean.
+  1. **Dentista (estilo "Boss"):** fonte serif Playfair Display Bold (~58 px), branca, minúscula, 2 palavras por vez, sombra suave, fade-in curto (~0,12 s). Nunca sobre a cabeça/testa; na meia tela fica perto do microfone.
+  2. **Moça dos procedimentos estéticos e homem que vende consórcio:** fonte Montserrat, palavra por palavra (1 palavra por vez), com um blur/sombra preta suave atrás do texto.
   - Nunca deixar duas legendas aparecendo ao mesmo tempo.
 - **Imagens de apoio:** só podem entrar ou sair quando a palavra termina. Nunca cortar no meio de uma palavra.
 - **Cortes:** sempre cortes secos (sem transição animada).
