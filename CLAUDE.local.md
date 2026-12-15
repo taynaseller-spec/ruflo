@@ -59,3 +59,31 @@ Components: SONA (<0.05ms), MoE (8 experts), HNSW (150x-12,500x), Flash Attentio
   - Nunca deixar duas legendas aparecendo ao mesmo tempo.
 - **Imagens de apoio:** só podem entrar ou sair quando a palavra termina. Nunca cortar no meio de uma palavra.
 - **Cortes:** sempre cortes secos (sem transição animada).
+
+## Edição de vídeo — preferências gerais (Reels)
+
+- Responder sempre em português; mensagens de status curtas.
+- Formato: Reels vertical 1080x1920, 30 fps. Arquivo final entre ~30 e 45 MB (CBR).
+- Área segura: x 31–1029, y 214–1544. O botão do Instagram ocupa x ≥ 880 entre y 956–1527. Manter elementos longe das bordas laterais.
+- Entrega: enviar o vídeo como arquivo (SendUserFile, status normal, display attach) e explicar em poucas linhas, em português.
+- Renderizar em segundo plano; antes de renderizar, conferir uma prévia dos quadros.
+- Não remover marca d'água de outros criadores.
+- Evitar perguntas: tomar decisões sensatas e avisar o que foi feito (perguntar só se for realmente ambíguo).
+- Imagens de IA: gerar no Canva (generate-image 9:16) e exportar em resolução cheia (create-design "Instagram Story" com a imagem full-bleed → export PNG 1080).
+- Produtos reais: usar foto real (pastas de apoio ou loja online) recortada com borda limpa; não deixar a IA inventar rótulos. Para cena de IA com produtos, enviar as fotos reais como referência.
+- Nunca mostrar o rosto de outro profissional em imagens de procedimento — só as mãos/procedimento.
+
+### Pastas do Google Drive
+- Vídeo cortado: 1AjGl1A88S8DOdIJjE07eqygzCVJMPeA9
+- Apoio: 1TGQ1Hwn1BSLIuKoxoiQWZIHtQPf8yknK
+- Apoio imagem: 1vrOpXDR_YIwi4qZFAJG5ErcM29cUek8H
+- Referência Cíntia: 1t9F_GOVjrsjjUWTN2XzcgPZgIaZOnzWG
+- Ralf: 1XnE-3Zivkj-ZTCp8qwVtxwcLfWLBAZd0
+- Bruna: 19Jx4WaQG8NZJYPW68oDNQOp6JJ_po9BZ
+- Download: `curl -sSL -o ARQ "https://drive.usercontent.google.com/download?id=ID&export=download&confirm=t"`
+
+### Técnicas que funcionaram
+- Composição quadro a quadro: ffmpeg rawvideo → Python (numpy/cv2/PIL) → libx264 CBR (`-x264-params nal-hrd=cbr`).
+- Remover fundo de pessoa: rembg `u2net_human_seg` por quadro + `cv2.ximgproc.guidedFilter` + média temporal leve.
+- Recorte de produto: rembg `isnet-general-use`, binarizar, manter o maior pedaço, preencher buracos, erodir 2–3 px, borda suave 1 px.
+- Transcrição: faster-whisper medium passando o áudio como array numpy.
