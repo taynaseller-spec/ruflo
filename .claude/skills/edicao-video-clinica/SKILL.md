@@ -315,6 +315,7 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 | 15 | 2026-12-22 | Achou a legenda (78) muito grande no vídeo do consórcio. | Reduzida para 56 com `"cap_size": 56` no dyn.json. Começar por 56 nos próximos vídeos dinâmicos. |
 | 16 | 2026-12-22 | Ranking: pediu números sem encostar na margem e mandou o título exato em 3 linhas. | Margem mínima de ~110 px na lateral; título com o texto dela. (Seção 4j) |
 | 17 | 2026-12-22 | Achou as imagens do ranking feias: "pega as imagens igual a referência mais bonitinhas". | Refeitas com comida viva e apresentada (alecrim, limão, manjericão, tábua, prato, tigela). (Seção 4j) |
+| 18 | 2026-12-22 | Mandou ela mesma 8 imagens para o ranking (carnes em tábua redonda, peças inteiras, tilápia no prato, atum na alface). | Usar as imagens dela, na ordem enviada; é esse o estilo que ela quer. Item sem imagem nova mantém a anterior. Prato branco em fundo branco: o recorte perde o prato, refazer com elipse. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
