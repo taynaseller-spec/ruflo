@@ -308,6 +308,16 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 - `build_panels.py` (lista `P`) gera `panel/<f0>.mp4` já com a passagem de 8 quadros; no `dyn.json` o take leva `"split": "panel/<f0>.mp4"`, `split_shift` desce a pessoa (topo da cabeça abaixo de y=865) e `"cap_y": 815` põe a legenda na divisão (ver #27). Palavra que atravessa a troca de tela: começa ou termina no corte, para não pular de lugar.
 - Banco grátis não tem raspador de língua, fio dental nem irrigador em uso (Pexels). Usar o 3D próprio: `dental3d.html` + `dental3d_render.js` (cenas `lingua`, `fio`, `jato`; precisa de `npm i three@0.170` na pasta; ~0,6 s por quadro; `node dental3d_render.js jato 1.5 q 0 149 1.1 0.2` = cena, nitidez, pasta, quadro inicial, final, velocidade, início). Dizer que é animação.
 
+### 4m. Vídeo comparativo "ruins x bons" (animação, sem fala)
+
+Recriado do zero a partir da referência (nunca recortar o vídeo de outra pessoa). Arquivos em `scripts/comparativo/`:
+`cena.html` (dentes e bonequinhos em three.js; `?c=mal|bem`), `r.js` (renderiza quadros PNG: `node r.js bem 1.5 q 0 300`), `recorte.py` (fotos do Pexels recortadas com ISNet), `lay.py` + `bg.html` + `shot.js` (títulos e nomes), `comp.py` (fundo, alimentos, brilho; `s 20` = quadro de teste, `0 75` = trecho), `som.py` (efeitos próprios).
+Precisa de `three@0.170` em `node_modules` e das fontes Cormorant Garamond e Montserrat (`@fontsource`). As pastas dos quadros são `q` (ruim) e `q2` (bom).
+
+- 10 s, 30 fps, todos os ciclos dividem 10 s para o vídeo emendar em loop.
+- Fundo para perfil sofisticado: nude rosé à esquerda, marfim à direita, nicho em arco com fio dourado, títulos em vinho e sálvia. Nada de mármore líquido, roxo ou cor forte.
+- Conferir quadros espalhados pelo vídeo todo: a escova sumia no vão das raízes e só apareceu na folha de contato.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -360,3 +370,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 26 | 2026-12-22 | Rotina bucal: "apagar as imagens do óleo de coco, do coco, da prótese sendo feita". | Apoio só quando mostra o passo sendo feito no paciente (raspar, passar fio, irrigar, escovar). Ingrediente solto ou bastidor de laboratório não entra: sem cena do passo, deixar ela sozinha com zoom e legenda. |
 | 27 | 2026-12-22 | Rotina bucal: "não entendi por que na meia tela não aparece a legenda; pode colocar na divisão da meia tela, certinha". | **Padrão novo: legenda também na meia tela**, na divisão (y=815, sobre o degradê, acima do cabelo). O "legenda só quando estou sozinho" (consórcio) valia só para aquele vídeo. |
 | 28 | 2026-12-22 | Rotina bucal: "diminui um pouco a legenda, tira esse traço preto, coloca o blurzinho que a gente sempre usa". Aprovou o resto. | **Legenda padrão:** branca, tamanho 48, sem contorno (`"cap_stroke": 0`) e com blur suave atrás (`"cap_blur": true`), em todos os vídeos. |
+| 29 | 2026-12-22 | Alimentos x dentes: "faça bem parecido, mas não gostei desse fundo, tá bem grotesco, o perfil dela é bem sofisticado". | Copiar a ideia e a estrutura da referência, mas trocar o fundo por paleta neutra e elegante (ver 4m). O acabamento tem que combinar com o perfil da profissional. |
