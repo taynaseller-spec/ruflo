@@ -235,6 +235,26 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Edição dinâmica "estilo nutri" (2026-12-22)
+
+Quando ela mandar uma referência de nutricionista à mesa mostrando alimentos ("deixa dinâmico igual"):
+sem meia tela nem B-roll. Script: `scripts/build_dyn.py <wd> final` (`still t1,t2` = prévia rápida).
+- **Zoom por take**, sempre dentro dos cortes: gancho 1→1,16 lento; `punch` em ~7 quadros nas frases
+  de impacto; aproximações leves de 3–10% no resto, ancoradas no rosto.
+- **Legenda padrão** (Montserrat ExtraBold 78, uma palavra, minúscula, y=1250), com as
+  **palavras-chave em amarelo** (#FFE600, 88, com pop).
+- **Dados** em amarelo abaixo da legenda (y=1375) e comparações com ícones no topo livre
+  (427mg × 240mg), entrando na palavra exata e saindo no corte do take. Não repita a mesma
+  palavra em amarelo na legenda e na linha de dado.
+- "Ah nutri..." (fala do paciente) = **preto e branco**, mais perto (1,38) e levemente inclinado.
+- **Um** flash branco suave na troca de assunto (exceção à seção 2, só quando a referência tem).
+- Ingredientes surgem na mesa (y≈1650) conforme são falados.
+- **Sem cartão de "Seguir"** no final (ela pediu para tirar).
+- Ícones: `icons/` (lata, requeijão, orégano, originais) + Fluent Emoji 3D da Microsoft (MIT) via
+  `cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/<Nome>/3D/<nome>_3d.png`.
+- Nome falado que não dá para confirmar: mostre só o que estiver legível (jaleco) e pergunte.
+- Modelo do plano: `project.dyn.example.json` (vira `dyn.json` no workdir).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -249,6 +269,7 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
 | 8 | 2026-11-12 | V1 do vídeo do consórcio (consultor de imóveis): limites dos segmentos 2–3 quadros fora dos cortes do vídeo cortado; as transições começavam num take e terminavam em outro ("ultrapassando outro take"). Ela também achou que havia meia tela e B-roll demais, pediu efeitos "mais bonitos" e transições mais sofisticadas, e pediu sem legenda e sem título. | Alinhar todo limite aos cortes de take (seção 4e). Em vídeo de ~40 s: ~2 meias telas + ~2 B-rolls em tela cheia, o resto com o apresentador e zooms. Sons v2 + `zoom_through`. |
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
+| 11 | 2026-12-22 | No vídeo da sardinha, incluí no final um cartão de perfil com botão "Seguir", copiado da referência; ela pediu para tirar. | Não usar cartão/botão de seguir, mesmo que a referência tenha. (Seção 4g) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
