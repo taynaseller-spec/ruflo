@@ -330,6 +330,11 @@ Precisa de `three@0.170` em `node_modules` e das fontes Cormorant Garamond e Mon
 - `scripts/tela_produtos/`: `b.py` busca fotos dos produtos na loja Época Cosméticos (escolher rótulo em português e a versão exata do roteiro), `rec.py` recorta, `tela.py` + `t.js` montam a tela, `m.py` faz a máscara do blur, `go.sh` guarda o filtro do ffmpeg.
 - Produto não encosta na boca nem no rosto; "(Manhã)" não fica em cima de objeto do fundo: reenquadrar com zoom leve.
 
+### 4p. Traduzir letreiro de um vídeo pronto (ex.: animação de Natal)
+- `scripts/traduz_letreiro/`: `mascara.py` acha as letras fixas, `preenche.py ini fim passo threads` refaz o fundo com o LaMa (baixar `lama_fp32.onnx` de Carve/LaMa-ONNX; ~3,5 s por quadro com 4 threads, rodar em 2 blocos), `letreiro.py` põe o texto em português no mesmo estilo (dourado com glitter, fonte Amarante), entrando no mesmo tempo do original.
+- Aqui o letreiro faz parte da animação: manter o visual do original, não trocar por Montserrat branca.
+- Manter a assinatura de quem criou o vídeo; nunca trocar pelo nome da cliente.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -390,3 +395,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 34 | 2026-12-22 | Skincare: "afasta um pouco as palavras da margem". | Palavras laterais a pelo menos ~120 px da borda (em 1080), sem cobrir o rosto. |
 | 35 | 2026-12-22 | Skincare: "o título você pode mudar um pouco para não ficar tão igual a referência". | Referência serve para o formato; o título deve ter texto e desenho próprios (ex.: pergunta em negrito + linha menor embaixo). |
 | 36 | 2026-12-22 | Skincare: "abaixa um pouco o título". | Título não fica colado no topo: começar a ~165 px da borda de cima (em 1080x1920). |
+| 37 | 2026-12-22 | Animação de Natal de outra profissional: "coloca em português e troca o nome". Fiz uma animação própria do zero e a usuária preferiu o vídeo original: "pode pegar esse vídeo, é só colocar em português". | Traduzir só o letreiro, igual ao original em estilo e tempo, mantendo a assinatura de quem criou (ver 4p). Não passar muito tempo numa versão própria sem mostrar uma prévia antes. |
