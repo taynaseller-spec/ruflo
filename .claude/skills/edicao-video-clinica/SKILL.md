@@ -320,6 +320,11 @@ Precisa de `three@0.170` em `node_modules` e das fontes Cormorant Garamond e Mon
 - **Gerar novos:** Canva `generate-image` com uma grade 3x3 em fundo branco, uma geração por vez (a segunda simultânea dá erro de `jobId`). A prévia vem com 200 px; para ter 2048 px, colocar a imagem numa página auxiliar (`import-design-from-url` + `edit-design-v2`) e usar `export-design`. Depois `folha.py` recorta tudo.
 - Conferir quadros espalhados pelo vídeo todo: a escova sumia no vão das raízes e só apareceu na folha de contato.
 
+### 4n. Trocar legenda já gravada no vídeo (e o card do final)
+- `scripts/troca_legenda/limpa.py ini fim` apaga a legenda antiga (branca com contorno preto) usando o fundo dos quadros vizinhos; ajustar a faixa `Y0,Y1`; rodar em 4 blocos paralelos. `sobra.py` procura letras que restaram.
+- `fin.py` põe a legenda padrão (48, branca, sem contorno, blur suave) e o card novo. O card novo segue o movimento do antigo e fica um pouco maior, para cobri-lo inteiro. Enquanto ele sobe, a legenda vai logo abaixo, nunca branca em cima do card branco.
+- Usar a legenda antiga para corrigir a transcrição ("pra", "deem"). Trecho sem fala fica sem legenda.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -374,3 +379,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 28 | 2026-12-22 | Rotina bucal: "diminui um pouco a legenda, tira esse traço preto, coloca o blurzinho que a gente sempre usa". Aprovou o resto. | **Legenda padrão:** branca, tamanho 48, sem contorno (`"cap_stroke": 0`) e com blur suave atrás (`"cap_blur": true`), em todos os vídeos. |
 | 29 | 2026-12-22 | Alimentos x dentes: "faça bem parecido, mas não gostei desse fundo, tá bem grotesco, o perfil dela é bem sofisticado". | Copiar a ideia e a estrutura da referência, mas trocar o fundo por paleta neutra e elegante (ver 4m). O acabamento tem que combinar com o perfil da profissional. |
 | 30 | 2026-12-22 | Alimentos x dentes: "coloca umas imagens dos alimentos mais bonitas, igual da referência". | Alimento em vídeo comparativo = composição farta, colorida e com acabamento de propaganda, no mesmo estilo da referência (ver 4m). |
+| 31 | 2026-12-22 | Amálgama: "trocar essa legenda, colocar ela menor e do jeito que a gente usa com o blurzinho atrás e colocar esse card no final". | Vídeo pronto com legenda gravada: apagar a antiga e aplicar a padrão; card de perfil = o print enviado, com cantos arredondados (ver 4n). |
