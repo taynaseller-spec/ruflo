@@ -288,6 +288,11 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 - Vídeo sem zoom (os números são fixos), legenda 56 no peito.
 - **Imagens:** achar a página no Pexels pela busca e baixar por `images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?w=1880`; recortar com
   ISNet (`isnet-general-use.onnx`, do rembg). O gerador do Canva pode recusar depois da 1ª imagem.
+- **Imagem bonita é obrigatória:** nada de recorte de carne crua solta e apagada. Escolher foto clara e saturada, com
+  folhinha/limão, em prato, tábua ou tigela; se não houver, montar (carne + elipse de tábua/prato + folha recortada).
+  IDs Pexels aprovados na montagem: salmão 5014596, frango 6107728, patinho 6896518, porco 7333264, atum 19572488,
+  tilápia 14062110, tábua 30910208, prato 2611817, limão 38221002, folha de manjericão 6107728. Subir saturação/brilho ~10%.
+  O Canva por aqui só devolve miniatura de 200 px e tem cota de IA: não contar com ele.
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
@@ -309,6 +314,7 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 | 14 | 2026-12-22 | No vídeo do consórcio com podcast, entendi "um blur no fundo" como desfocar a sala e pus legenda também na meia tela. Ela corrigiu as duas coisas. | Blur é atrás da legenda; legenda e zoom só quando o apresentador está sozinho. (Seção 4i) |
 | 15 | 2026-12-22 | Achou a legenda (78) muito grande no vídeo do consórcio. | Reduzida para 56 com `"cap_size": 56` no dyn.json. Começar por 56 nos próximos vídeos dinâmicos. |
 | 16 | 2026-12-22 | Ranking: pediu números sem encostar na margem e mandou o título exato em 3 linhas. | Margem mínima de ~110 px na lateral; título com o texto dela. (Seção 4j) |
+| 17 | 2026-12-22 | Achou as imagens do ranking feias: "pega as imagens igual a referência mais bonitinhas". | Refeitas com comida viva e apresentada (alecrim, limão, manjericão, tábua, prato, tigela). (Seção 4j) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
