@@ -276,6 +276,19 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 - `build_dyn.py` aceita `cap_y` por segmento e `hide: [[t0,t1]]` (trechos sem legenda).
 - Divida trechos longos sem zoom em vários segmentos (cada um vira um processo; renderiza mais rápido).
 
+## 4j. Vídeo de ranking (1 a 10 / 1 a 5) (2026-12-22)
+
+`scripts/build_rank.py` (config `rank` no dyn.json). Padrão pedido por ela, a partir de duas referências:
+- **Início:** título e números surgem juntos e "pulam" (escala 0,88 → 1,37 → 1,11 → 0,88 → 0,95 → 1, um quadro cada).
+- **Título** em até 3 linhas, maiúsculo, branco com uma linha laranja, brilho preto desfocado atrás. Ela manda o texto: usar exatamente o dela.
+  A legenda segue a **fala**, mesmo que o título use outra palavra (ex.: fala "pança", título "bucho").
+- **Números** em coluna à esquerda, mas **longe da margem** (centro em x=160, nada antes de x≈110) para não cortar ao postar. Título abaixo de y≈240.
+- **Imagem** recortada entra pela direita quando o alimento é citado, fica embaixo da legenda e voa para o número quando ele diz o lugar. Fica lá até o fim.
+  Se ele não disser o lugar, deduzir pelo que sobra e avisar. Número deixado "para os comentários" fica com `?`.
+- Vídeo sem zoom (os números são fixos), legenda 56 no peito.
+- **Imagens:** achar a página no Pexels pela busca e baixar por `images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?w=1880`; recortar com
+  ISNet (`isnet-general-use.onnx`, do rembg). O gerador do Canva pode recusar depois da 1ª imagem.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -295,6 +308,7 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 | 13 | 2026-12-22 | Linha de dado em amarelo logo abaixo da legenda ficou "embolada". | Quando o destaque aparece, a legenda some e ele ocupa o lugar dela (`hide_cap`). (Seção 4g) |
 | 14 | 2026-12-22 | No vídeo do consórcio com podcast, entendi "um blur no fundo" como desfocar a sala e pus legenda também na meia tela. Ela corrigiu as duas coisas. | Blur é atrás da legenda; legenda e zoom só quando o apresentador está sozinho. (Seção 4i) |
 | 15 | 2026-12-22 | Achou a legenda (78) muito grande no vídeo do consórcio. | Reduzida para 56 com `"cap_size": 56` no dyn.json. Começar por 56 nos próximos vídeos dinâmicos. |
+| 16 | 2026-12-22 | Ranking: pediu números sem encostar na margem e mandou o título exato em 3 linhas. | Margem mínima de ~110 px na lateral; título com o texto dela. (Seção 4j) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 

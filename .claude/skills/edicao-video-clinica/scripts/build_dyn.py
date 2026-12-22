@@ -122,7 +122,7 @@ def chunk(a):
     e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-threads','1','-preset','fast','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','15360',tmp],stdin=subprocess.PIPE)
     for i,src in enumerate(reader(f0,f1-f0),f0): e.stdin.write(frame(src,i).tobytes())
     e.stdin.close(); assert e.wait()==0; os.replace(tmp,out); return out
-if __name__=='__main__':
+def main():
     if sys.argv[2]=='still':
         ims=[cv2.resize(frame(next(reader(round(float(t)*FPS),1)),round(float(t)*FPS)),(360,640),interpolation=cv2.INTER_AREA) for t in sys.argv[3].split(',')]
         ims+=[ims[0]*0]*(-len(ims)%7); cv2.imwrite('still.png',np.vstack([np.hstack(ims[i:i+7]) for i in range(0,len(ims),7)]))
@@ -131,3 +131,4 @@ if __name__=='__main__':
         with ProcessPoolExecutor(os.cpu_count()) as ex: outs=sorted(ex.map(chunk,jobs))
         open('list.txt','w').write(''.join(f"file '{o}'\n" for o in outs))
         subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','list.txt','-i','main.mp4','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart','final.mp4'],check=True); print('OK')
+if __name__=='__main__': main()
