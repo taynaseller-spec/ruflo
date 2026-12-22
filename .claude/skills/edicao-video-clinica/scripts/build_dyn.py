@@ -95,8 +95,8 @@ def frame(src,i):
         a={-3:.25,-2:.6,-1:.9,0:.75,1:.45,2:.2}.get(i-f0,0)
         if a: fr=cv2.addWeighted(fr,1-a,np.full_like(fr,245),a,0)
     overlays(fr,t,s.get('bw')); return fr
-def reader(f0,n):
-    p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-ss',f'{max(0,(f0-0.5)/FPS):.5f}','-i','main.mp4','-frames:v',str(n),'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
+def reader(f0,n):   # conta quadros em vez de -ss: a busca por tempo chegou 1 quadro atrasada
+    p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-i','main.mp4','-vf',f'select=gte(n\\,{f0})','-fps_mode','passthrough','-frames:v',str(n),'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
     for _ in range(n):
         b=p.stdout.read(SW*SH*3)
         if len(b)<SW*SH*3: raise RuntimeError(f'faltou quadro apos {f0}')
