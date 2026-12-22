@@ -316,6 +316,8 @@ Precisa de `three@0.170` em `node_modules` e das fontes Cormorant Garamond e Mon
 
 - 10 s, 30 fps, todos os ciclos dividem 10 s para o vídeo emendar em loop.
 - Fundo para perfil sofisticado: nude rosé à esquerda, marfim à direita, nicho em arco com fio dourado, títulos em vinho e sálvia. Nada de mármore líquido, roxo ou cor forte.
+- **Alimentos:** composição farta, como em foto de propaganda (ovos inteiros + cortado, abóbora + fatia, cumbuca + amêndoas soltas), nunca um item solitário recortado de foto comum. Os 17 prontos estão em `scripts/comparativo/alimentos/` (copiar para `ic2/`).
+- **Gerar novos:** Canva `generate-image` com uma grade 3x3 em fundo branco, uma geração por vez (a segunda simultânea dá erro de `jobId`). A prévia vem com 200 px; para ter 2048 px, colocar a imagem numa página auxiliar (`import-design-from-url` + `edit-design-v2`) e usar `export-design`. Depois `folha.py` recorta tudo.
 - Conferir quadros espalhados pelo vídeo todo: a escova sumia no vão das raízes e só apareceu na folha de contato.
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
@@ -371,3 +373,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 27 | 2026-12-22 | Rotina bucal: "não entendi por que na meia tela não aparece a legenda; pode colocar na divisão da meia tela, certinha". | **Padrão novo: legenda também na meia tela**, na divisão (y=815, sobre o degradê, acima do cabelo). O "legenda só quando estou sozinho" (consórcio) valia só para aquele vídeo. |
 | 28 | 2026-12-22 | Rotina bucal: "diminui um pouco a legenda, tira esse traço preto, coloca o blurzinho que a gente sempre usa". Aprovou o resto. | **Legenda padrão:** branca, tamanho 48, sem contorno (`"cap_stroke": 0`) e com blur suave atrás (`"cap_blur": true`), em todos os vídeos. |
 | 29 | 2026-12-22 | Alimentos x dentes: "faça bem parecido, mas não gostei desse fundo, tá bem grotesco, o perfil dela é bem sofisticado". | Copiar a ideia e a estrutura da referência, mas trocar o fundo por paleta neutra e elegante (ver 4m). O acabamento tem que combinar com o perfil da profissional. |
+| 30 | 2026-12-22 | Alimentos x dentes: "coloca umas imagens dos alimentos mais bonitas, igual da referência". | Alimento em vídeo comparativo = composição farta, colorida e com acabamento de propaganda, no mesmo estilo da referência (ver 4m). |

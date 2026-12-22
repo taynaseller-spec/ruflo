@@ -25,10 +25,10 @@ def cor(o,s=1.12,b=1.04):
 def pre():
     B=fundo()/255; Q=[]
     for k,n,x,y,s,_ in json.load(open('it.json')):
-        o=rgba(f'ic/{k}.png'); esc={'abobora':(.92,1.18),'queijo':(1.0,1.1),'agua':(1,1.0),'gelo':(1.35,.97)}.get(k,(1.12,1.04)); o=cor(o,*esc)
-        if k=='agua': o[:,:,0]=np.minimum(o[:,:,3],o[:,:,0]*1.05); o[:,:,2]*=.93
-        h,w=o.shape[:2]; z={'peixe':1.35,'ovo':1.12,'queijo':1.12,'balas':.92}.get(k,1); caixa=(s*1.36*z,s*z); f=min(caixa[0]/w,caixa[1]/h); o=cv2.resize(o,None,fx=f,fy=f,interpolation=cv2.INTER_AREA); h,w=o.shape[:2]
-        by=y+(155 if x<540 else 121)
+        o=rgba(f'ic2/{k}.png'); esc=(1.04,1.0); o=cor(o,*esc)
+        pass
+        h,w=o.shape[:2]; caixa=(212,s) if x<540 else (206,s); f=min(caixa[0]/w,caixa[1]/h); o=cv2.resize(o,None,fx=f,fy=f,interpolation=cv2.INTER_AREA); h,w=o.shape[:2]
+        by=y+(167 if x<540 else 129)
         Q.append((o,x-w/2,by-h)); Y,X=np.mgrid[0:H,0:W]; d=((X-x)/(w*.36))**2+((Y-by+2)/(7+h*.03))**2; B*=(1-.30*np.exp(-d))[...,None]
     t=rgba('txt.png'); return np.clip(B,0,1).astype(np.float32),Q,t
 def cola(C,o,x,y):
