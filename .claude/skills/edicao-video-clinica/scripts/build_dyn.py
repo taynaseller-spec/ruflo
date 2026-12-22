@@ -64,8 +64,8 @@ HIDE=[tuple(x) for x in C.get('hide',[])]+[(e['t0'],e['t1']) for e in C['events'
 def cap_y(t,bw):
     s=next((s for s in SEG if s['f0']<=t*FPS+1e-6<s['f1']),SEG[-1]); return s.get('cap_y') or (C.get('cap_y_bw',1250) if bw else C.get('cap_y',1250))
 def soft(fr,cx,cy,w,h):      # blur suave atras da palavra (nao no fundo do video)
-    px,py=95,62; x0,x1=max(0,cx-w//2-px),min(W,cx+w//2+px); y0,y1=cy-h//2-py,cy+h//2+py; r=fr[y0:y1,x0:x1]
-    m=np.zeros(r.shape[:2],np.float32); cv2.rectangle(m,(px-28,py-14),(m.shape[1]-px+28,m.shape[0]-py+14),1,-1); m=cv2.GaussianBlur(m,(0,0),20)[...,None]
+    q=C.get('cap_size',78)/78; px,py=95,62; x0,x1=max(0,cx-w//2-px),min(W,cx+w//2+px); y0,y1=cy-h//2-py,cy+h//2+py; r=fr[y0:y1,x0:x1]
+    m=np.zeros(r.shape[:2],np.float32); cv2.rectangle(m,(px-int(28*q),py-int(14*q)),(m.shape[1]-px+int(28*q),m.shape[0]-py+int(14*q)),1,-1); m=cv2.GaussianBlur(m,(0,0),20)[...,None]
     b=cv2.GaussianBlur(r,(0,0),16).astype(np.float32)*.68; r[:]=(r*(1-m)+b*m).astype(np.uint8)
 def overlays(fr,t,bw):
     for e in C['events']:
@@ -86,7 +86,7 @@ def overlays(fr,t,bw):
         blit(fr,sp,x,y,sc,al,clip)
     for a,b,s,hl in CAPS:
         if a<=t<b and s and not any(x<=t<y or 0<=x-a<0.13 for x,y in HIDE):
-            sp=text(s,88 if hl else 78,YEL if hl else WHITE)
+            z=C.get('cap_size',78); sp=text(s,round(z*1.13) if hl else z,YEL if hl else WHITE,max(3,round(z/15.6)))
             if C.get('cap_blur'): soft(fr,540,cap_y(t,bw),sp.shape[1]-60,sp.shape[0]-60)
             blit(fr,sp,540,cap_y(t,bw),(0.82+0.18*back((t-a)/0.14)) if hl else 1)
 def frame(src,i):
@@ -111,10 +111,12 @@ def reader(f0,n):   # conta quadros em vez de -ss: a busca por tempo chegou 1 qu
         if len(b)<SW*SH*3: raise RuntimeError(f'faltou quadro apos {f0}')
         yield np.frombuffer(b,np.uint8).reshape(SH,SW,3)
     p.wait()
+def nome(a):
+    k,f0,f1=a
+    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),open(ME).read()]
+    out=f"takes/{k:02d}_{hashlib.md5(json.dumps(dep).encode()).hexdigest()[:10]}.mp4"; return out
 def chunk(a):
-    k,f0,f1=a; os.makedirs('takes',exist_ok=True)
-    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),open(ME).read()]
-    out=f"takes/{k:02d}_{hashlib.md5(json.dumps(dep).encode()).hexdigest()[:10]}.mp4"
+    k,f0,f1=a; os.makedirs('takes',exist_ok=True); out=nome(a)
     if os.path.exists(out): return out      # take sem mudanca: reaproveita
     tmp=out[:-4]+'.part.mp4'
     e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-threads','1','-preset','fast','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','15360',tmp],stdin=subprocess.PIPE)

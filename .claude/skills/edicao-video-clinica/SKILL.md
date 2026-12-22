@@ -294,6 +294,7 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 | 12 | 2026-12-22 | Legenda do vídeo da sardinha aparecia um pouco atrasada: usei os tempos do whisper direto (62 de 147 palavras com mais de 0,1 s a corrigir). | Sempre realinhar a legenda antes de renderizar. (Seção 4h) |
 | 13 | 2026-12-22 | Linha de dado em amarelo logo abaixo da legenda ficou "embolada". | Quando o destaque aparece, a legenda some e ele ocupa o lugar dela (`hide_cap`). (Seção 4g) |
 | 14 | 2026-12-22 | No vídeo do consórcio com podcast, entendi "um blur no fundo" como desfocar a sala e pus legenda também na meia tela. Ela corrigiu as duas coisas. | Blur é atrás da legenda; legenda e zoom só quando o apresentador está sozinho. (Seção 4i) |
+| 15 | 2026-12-22 | Achou a legenda (78) muito grande no vídeo do consórcio. | Reduzida para 56 com `"cap_size": 56` no dyn.json. Começar por 56 nos próximos vídeos dinâmicos. |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
