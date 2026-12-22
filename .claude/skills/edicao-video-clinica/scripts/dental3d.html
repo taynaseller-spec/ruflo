@@ -1,0 +1,128 @@
+<!doctype html><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const Q=new URLSearchParams(location.search), CENA=Q.get('c'), W=1080, H=900, SS=+(Q.get('ss')||1);
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(SS); R.setSize(W,H); document.body.append(R.domElement);
+R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.0;
+const S=new T.Scene(); const pm=new T.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(),.04).texture; S.environmentIntensity=.55;
+// fundo degrade claro
+{const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d'),d=g.createLinearGradient(0,0,0,512);d.addColorStop(0,'#cfe0e2');d.addColorStop(1,'#eef1ec');g.fillStyle=d;g.fillRect(0,0,16,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;S.background=t;}
+const key=new T.DirectionalLight(0xfff3e6,2.4); key.position.set(-5,9,7); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.radius=6; key.shadow.bias=-.0006; key.shadow.normalBias=.03;
+Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30}); S.add(key);
+const rim=new T.DirectionalLight(0xdcefff,1.1); rim.position.set(6,4,-5); S.add(rim);
+const cam=new T.PerspectiveCamera(30,W/H,.1,100);
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}, mix=(a,b,u)=>a+(b-a)*u, G=(x,s)=>Math.exp(-x*x/(2*s*s));
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const mGum=new T.MeshPhysicalMaterial({color:0xd9747a,roughness:.38,clearcoat:.6,clearcoatRoughness:.25,sheen:.5,sheenColor:new T.Color(0xff9a9a)});
+const mTooth=new T.MeshPhysicalMaterial({color:0xf6f0e2,roughness:.22,clearcoat:.9,clearcoatRoughness:.12,sheen:.4,sheenColor:new T.Color(0xffe9cf)});
+const mMetal=new T.MeshPhysicalMaterial({color:0xd5d9dc,metalness:1,roughness:.18});
+const shadow=o=>{o.castShadow=o.receiveShadow=true;return o};
+
+// dente: caixa arredondada afinada na base, com cuspides
+function dente(w,h,d,tipo){
+  const g=new RoundedBoxGeometry(1,1,1,14,.36), p=g.attributes.position, v=new T.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i); let y=v.y+.5; const ta=mix(.74,1,sm(0,.75,y)); let x=v.x*ta,z=v.z*ta;
+    if(tipo=='molar'){ if(v.y>.1){const k=sm(.1,.42,v.y); y+=k*(.10*(G(v.x-.26,.13)+G(v.x+.26,.13))*(G(v.z-.25,.14)+G(v.z+.25,.14))-.07*G(v.x,.1)*1-.06*G(v.z,.09));}}
+    else { z*=mix(1,.42,sm(.45,1,y)); y+=.02*Math.cos(v.x*6); z+=.06*Math.sin(y*3); }
+    p.setXYZ(i,x*w,y*h,z*d);}
+  g.computeVertexNormals(); return shadow(new T.Mesh(g,mTooth));
+}
+// gengiva com recortes em volta de cada dente, em linha reta (s = x)
+function gengiva(L,bord,esp){ // bord(x)->altura extra
+  const nx=360,ny=48,pos=[],idx=[];
+  for(let i=0;i<=nx;i++){const x=mix(-L,L,i/nx),h=bord(x);
+    for(let j=0;j<=ny;j++){const a=mix(-.18*Math.PI,1.18*Math.PI,j/ny),c=Math.cos(a),s=Math.sin(a); const z=esp*Math.sign(c)*Math.pow(Math.abs(c),.75); let y=Math.max(s,-.6)*.62; y=y>0?y*(1+h*1.15):y*2.6; pos.push(x,y,z*(1+.05*h));}}
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=i*(ny+1)+j,b=a+ny+1;idx.push(a,a+1,b,b,a+1,b+1);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=shadow(new T.Mesh(g,mGum));m.material.side=T.DoubleSide;return m;
+}
+let anima;
+if(CENA=='lingua'){
+  // lingua: malha parametrica; saburra some onde o raspador ja passou
+  const NX=170,NZ=230,Wd=2.05,Lz=3.1, forma=(u,v)=>{ // u -1..1, v 0(fundo)..1(ponta)
+    const larg=Wd*Math.pow(Math.max(0,1-Math.pow(Math.max(0,(v-.38)/.62),2.6)),.5)*(1-.10*G(v-.05,.2)); const z=mix(-Lz,Lz,v); const x=u*larg;
+    let y=.95*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.8)),.55)*Math.pow(Math.max(0,1-Math.pow(v,9)),.5); y-=.20*G(u,.09)*sm(1,.75,v)*sm(-.02,.1,v); y+=.55*Math.pow(1-v,2)-.35*sm(.6,1,v); return[x,y,z]};
+  const pos=[],uv=[],idx=[];
+  for(let i=0;i<=NZ;i++)for(let j=0;j<=NX;j++){const v=1-Math.pow(1-i/NZ,1.5),u=Math.sin(mix(-Math.PI/2,Math.PI/2,j/NX)),p=forma(u,Math.min(.9995,v));pos.push(...p);uv.push(u,v);}
+  for(let i=0;i<NZ;i++)for(let j=0;j<NX;j++){const a=i*(NX+1)+j,b=a+NX+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const U={corte:{value:0}};
+  const m=new T.MeshPhysicalMaterial({color:0xe0707a,roughness:.45,clearcoat:.55,clearcoatRoughness:.35,sheen:.6,sheenColor:new T.Color(0xffa0a0),side:T.DoubleSide});
+  m.onBeforeCompile=s=>{s.uniforms.corte=U.corte;
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vU; varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvU=uv; vP=position;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec2 vU; varying vec3 vP; uniform float corte;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float papila(vec2 p){float r=0.;for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 c=floor(p)+vec2(a,b);vec2 o=c+vec2(h2(c),h2(c+7.));r=max(r,smoothstep(.62,.1,length(p-o)));}return r;}
+float sab(){float n=n2(vP.xz*2.2)*.5+n2(vP.xz*6.)*.3+n2(vP.xz*17.)*.2; float k=smoothstep(1.0,.5,abs(vU.x))*smoothstep(.93,.62,vU.y)*smoothstep(.16,.52,n+.22); float ond=.04*(n2(vP.xz*9.)-.5); return k*mix(1.,.05,step(vP.z,corte+ond)*step(abs(vP.x),1.62));}`)
+     .replace('#include <color_fragment>',`#include <color_fragment>
+float pp=papila(vP.xz*15.); diffuseColor.rgb*=mix(.86,1.1,pp); diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,.13,abs(vU.x))); float sb=sab(); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.84,.66)*mix(.86,1.05,pp),sb*.88);`)
+     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float hh=papila(vP.xz*15.)*.022+sab()*.05; vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-gr);}`);};
+  S.add(shadow(new T.Mesh(g,m)));
+  // arcada inferior
+  const arco=t=>{const a=mix(-1.12,1.12,t)*Math.PI/2; return new T.Vector3(Math.sin(a)*3.15,-.55,Math.cos(a)*3.75-.05)};
+  const N=12; for(let i=0;i<N;i++){const t=(i+.5)/N,p=arco(t),q=arco(t+.01),k=Math.abs(i-(N-1)/2),mol=k>3.6; const d=dente(mol?1.12:.80,mol?1.05:1.2,mol?1.12:.75,mol?'molar':'inc'); d.position.copy(p); d.rotation.y=Math.atan2(-(q.z-p.z),q.x-p.x); d.position.y=-.75; S.add(d);}
+  const cv=new T.CatmullRomCurve3([...Array(40)].map((_,i)=>arco(mix(-.04,1.04,i/39)).setY(-.98))); const gg=new T.TubeGeometry(cv,240,.60,28); S.add(shadow(new T.Mesh(gg,mGum)));
+  const chao=new T.Mesh(new T.CircleGeometry(3.1,60),new T.MeshPhysicalMaterial({color:0xb24a55,roughness:.5}));chao.rotation.x=-Math.PI/2;chao.scale.y=1.2;chao.position.y=-1.1;chao.receiveShadow=true;S.add(chao);
+  // raspador em U: fita metalica que acompanha a curva da lingua, com duas hastes
+  const ras=new T.Group(); S.add(ras); let fita;
+  const alt=(x,z)=>{const v=(z+Lz)/(2*Lz),larg=forma(1,Math.min(.99,v))[0]||.01; const u=Math.max(-.97,Math.min(.97,x/larg)); return forma(u,Math.min(.99,v))[1]};
+  const residuo=new T.Mesh(new T.BufferGeometry(),new T.MeshPhysicalMaterial({color:0xe9dcb4,roughness:.6,clearcoat:.4})); residuo.castShadow=true; S.add(residuo);
+  function faz(z,lift,acum){
+    if(fita){ras.remove(fita);fita.geometry.dispose();}
+    const pts=[]; for(let i=0;i<=26;i++){const x=mix(-1.62,1.62,i/26); let y=0,c=0; for(let k=-2;k<=2;k++){y+=alt(x+k*.09,z);c++;} pts.push(new T.Vector3(x,y/c+.05+lift,z));}
+    const A=pts[0],B=pts[26], hasteE=[new T.Vector3(-3.3,A.y+3.4,z+10.5),new T.Vector3(-2.35,A.y+1.55,z+4.6),new T.Vector3(-2.2,A.y+.95,z+2.6),new T.Vector3(-1.98,A.y+.32,z+.75)], hasteD=hasteE.map(p=>p.clone().setX(-p.x)).reverse();
+    const c=new T.CatmullRomCurve3([...hasteE,...pts,...hasteD],false,'catmullrom',.4); fita=shadow(new T.Mesh(new T.TubeGeometry(c,260,.062,14),mMetal)); ras.add(fita);
+    // sujeira acumulada na frente da fita
+    residuo.geometry.dispose(); residuo.visible=acum>.02&&lift<.6; const rp=pts.slice(4,23).map((p,i)=>new T.Vector3(p.x,p.y-.02,p.z+.10+.03*Math.sin(i*2.1))); const rg=new T.TubeGeometry(new T.CatmullRomCurve3(rp),150,.5,14); const P=rg.attributes.position,NN=rg.attributes.normal;
+    for(let i=0;i<P.count;i++){const t=Math.floor(i/15)/150; const r=acum*(.10+.05*Math.sin(t*61)+.035*Math.sin(t*137+1))*Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,t))),.6); P.setXYZ(i,P.getX(i)-NN.getX(i)*(.5-r),P.getY(i)-NN.getY(i)*(.5-r),P.getZ(i)-NN.getZ(i)*(.5-r));} rg.computeVertexNormals(); residuo.geometry=rg;
+  }
+  anima=(t)=>{ // 6,6 s: duas passadas
+    const cic=t<3.5?t:t-3.5, seg=t<3.5?0:1, desce=1-sm(0,.55,cic), u=sm(.45,2.7,cic), sobe=sm(2.75,3.35,cic); const z=mix(-1.75,2.35,u)+sobe*.5; const lift=desce*1.1+sobe*1.0;
+    if(seg==0){U.corte.value=t<.5?-9:mix(-1.75,2.35,u);} else U.corte.value=9; faz(z,lift,(seg?.35:1)*u);
+    const a=mix(-.10,.12,t/6.6); cam.position.set(Math.sin(a)*12.5,8.6,Math.cos(a)*12.2); cam.lookAt(0,-.05,.55); cam.setViewOffset(1080,900,90,150,900,750); };
+} else {
+  // fileira de dentes de baixo
+  const n=5, larg=1.72, xs=[...Array(n)].map((_,i)=>(i-(n-1)/2)*larg);
+  xs.forEach((x,i)=>{const d=dente(1.70,1.95,1.75,'molar');d.position.set(x,.12,0);d.rotation.y=(i%2?.04:-.03);S.add(d);});
+  const L=6.4, bord=x=>{const k=((x/larg)%1+1.5)%1-.5; /*0 no centro do dente*/ return .50*Math.pow(Math.abs(k)*2,2.2)}; for(const e of[-1,1]){const d=dente(1.70,1.95,1.75,'molar');d.position.set(e*3*larg,.12,0);S.add(d);}
+  const ge=gengiva(L,bord,1.16); S.add(ge);
+  const mPl=new T.MeshPhysicalMaterial({color:0xe3c77c,roughness:.65,clearcoat:.3}), mPl2=new T.MeshPhysicalMaterial({color:0x9fb35a,roughness:.6,clearcoat:.3});
+  const bolota=(r,mt)=>{const g=new T.IcosahedronGeometry(r,4),p=g.attributes.position,v=new T.Vector3();const a=rnd()*9;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.22*Math.sin(v.x/r*2.3+a)*Math.sin(v.y/r*2.7+a*2)+.1*Math.sin(v.z/r*5+a);v.multiplyScalar(k);p.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();return shadow(new T.Mesh(g,mt));};
+  const gaps=[-.5,.5].map(k=>k*larg), bits=[];
+  const lugares=CENA=='fio'?gaps:[-1.5,-.5,.5,1.5].map(k=>k*larg);
+  for(const x of lugares)for(let k=0;k<9;k++){const b=bolota(.07+.07*rnd(),k%4==1?mPl2:mPl);const o=new T.Vector3(x+(rnd()-.5)*.24,.62+rnd()*.95,.66+rnd()*.24);b.position.copy(o);S.add(b);bits.push({b,o,x,d:rnd()*.45,v:new T.Vector3((rnd()-.5)*1.8,1.1+rnd()*1.5,1.8+rnd()*1.8),w:rnd()*6});}
+  const solta=(t,ini)=>{for(const q of bits){const s=t-ini(q)-q.d; if(s>0){q.b.position.set(q.o.x+q.v.x*s,q.o.y+q.v.y*s-3.2*s*s,q.o.z+q.v.z*s);q.b.rotation.set(s*q.w,s*3,0);q.b.scale.setScalar(Math.max(.001,1-sm(.6,1.15,s)));}else{q.b.position.copy(q.o);q.b.scale.setScalar(1);}}};
+  if(CENA=='fio'){
+    const mF=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.35,clearcoat:.5,emissive:0xffffff,emissiveIntensity:.08}); let f;
+    const fio=(x,y,saw,curva,lado)=>{if(f){S.remove(f);f.geometry.dispose();}
+      const c=new T.CatmullRomCurve3([new T.Vector3(x-9+saw*.1,y+1.9,3.4),new T.Vector3(x-2.4+saw*.1,y+.62,1.95),new T.Vector3(x+lado*.03,y+.12,1.15),new T.Vector3(x+lado*curva,y,.5),new T.Vector3(x+lado*curva,y,-.5),new T.Vector3(x+lado*.03,y+.12,-1.15),new T.Vector3(x+.9,y+1.1,-2.8),new T.Vector3(x+2.6,y+2.7,-5.4)],false,'catmullrom',.5);
+      f=shadow(new T.Mesh(new T.TubeGeometry(c,220,.052,12),mF));S.add(f);};
+    anima=t=>{ // 6,3 s: dois espacos
+      const T1=3.1, k=t<T1?0:1, c=k?t-T1:t, x0=gaps[0],x1=gaps[1]; let x=k?mix(x0,x1,sm(0,.55,c)):x0;
+      const ent=sm(k?.45:.1,k?1.05:.8,c), sai=sm(2.55,3.05,c)*(k?0:1); const osc=sm(.8,1.1,c)*(1-sm(2.3,2.6,c)*(k?0:1));
+      const y=mix(2.75,.95,ent)+sai*1.8+osc*.36*Math.sin((c-.95)*7.2); fio(x,y,Math.sin(t*9)*osc,.05*osc,Math.sin((c-.95)*3.6)>0?1:-1);
+      solta(t,q=>q.x<0?.95:T1+1.05);
+      const a=mix(-.42,-.20,t/6.3); cam.position.set(Math.sin(a)*11.3,5.3,Math.cos(a)*11.3); cam.lookAt(.1,1.0,0); };
+  } else {
+    // ponteira do irrigador + jato + gotas
+    const mB=new T.MeshPhysicalMaterial({color:0xfafafa,roughness:.25,clearcoat:.8}), mA=new T.MeshPhysicalMaterial({color:0x7ed0d6,roughness:.3,clearcoat:.8});
+    const pt=new T.Group(); const c=new T.CatmullRomCurve3([[0,0,0],[.02,.02,.35],[.08,.22,.8],[.3,1.1,1.75],[.75,2.6,3.2],[1.4,4.6,5.2]].map(a=>new T.Vector3(...a)));
+    const tg=new T.TubeGeometry(c,140,.2,24),P=tg.attributes.position,V=new T.Vector3(),C0=new T.Vector3(); for(let i=0;i<P.count;i++){const s=Math.floor(i/25)/140;c.getPointAt(s,C0);V.fromBufferAttribute(P,i).sub(C0).multiplyScalar(mix(.42,1.35,Math.pow(s,.7))).add(C0);P.setXYZ(i,V.x,V.y,V.z);}tg.computeVertexNormals(); pt.add(shadow(new T.Mesh(tg,mB)));
+    const an=new T.Mesh(new T.TorusGeometry(.24,.05,16,40),mA); c.getPointAt(.46,C0); an.position.copy(C0); an.lookAt(C0.clone().add(c.getTangentAt(.46))); pt.add(an); S.add(pt);
+    const mAg=new T.MeshPhysicalMaterial({color:0x9fdcf2,roughness:.05,transmission:0,transparent:true,opacity:.72,clearcoat:1,emissive:0x5fc3e8,emissiveIntensity:.25});
+    const jato=new T.Mesh(new T.CylinderGeometry(.055,.10,1,18,10),mAg); S.add(jato);
+    const NG=260,gt=new T.InstancedMesh(new T.SphereGeometry(1,14,10),mAg,NG),dg=[...Array(NG)].map(()=>({f:rnd(),a:(rnd()-.5)*2.6,e:rnd(),v:1.4+rnd()*2.6,r:.022+.05*rnd()*rnd()})),O=new T.Object3D(); gt.frustumCulled=false; S.add(gt);
+    anima=t=>{ const Tt=6.9, p=sm(.35,6.4,t); let x=mix(-1.75,1.75,p)*larg*.92; const lig=sm(.45,.6,t), tr=.018*Math.sin(t*55);
+      const alvo=new T.Vector3(x,.98,.92), bico=new T.Vector3(x+.12+(1-sm(0,.45,t))*3,1.12+tr,1.75+(1-sm(0,.45,t))*2); pt.position.copy(bico);
+      const d=alvo.clone().sub(bico); jato.position.copy(bico).addScaledVector(d,.5); jato.scale.set(lig*(1+.12*Math.sin(t*90)),d.length(),lig); jato.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d.clone().normalize()); jato.visible=lig>.02;
+      dg.forEach((q,i)=>{const vida=.62,s=((t*1.0+q.f*vida)%vida), nasc=t-s; const xn=mix(-1.75,1.75,sm(.35,6.4,nasc))*larg*.92; const on=nasc>.55; const vx=Math.sin(q.a)*q.v,vy=Math.cos(q.a)*q.v*.95*q.e+.3,vz=.5+q.e*1.6; O.position.set(xn+vx*s,.98+vy*s-4.2*s*s,.98+vz*s); O.scale.setScalar(on?q.r*(1-s/vida*.6):0); O.updateMatrix(); gt.setMatrixAt(i,O.matrix);}); gt.instanceMatrix.needsUpdate=true;
+      const quando=x0=>{let a=.35,b=6.4;for(let i=0;i<24;i++){const m=(a+b)/2;(mix(-1.75,1.75,sm(.35,6.4,m))*larg*.92<x0)?a=m:b=m;}return a}; solta(t,q=>(q.q??=quando(q.x*.98))-.15);
+      const a=mix(-.30,-.06,t/Tt); cam.position.set(Math.sin(a)*11.3,4.7,Math.cos(a)*11.3); cam.lookAt(0,1.0,0); };
+  }
+}
+window.quadro=(t)=>{anima(t);R.render(S,cam);return true}; quadro(0); window.pronto=true;
+</script>

@@ -89,8 +89,19 @@ def overlays(fr,t,bw):
             z=C.get('cap_size',78); sp=text(s,round(z*1.13) if hl else z,YEL if hl else WHITE,max(3,round(z/15.6)))
             if C.get('cap_blur'): soft(fr,540,cap_y(t,bw),sp.shape[1]-60,sp.shape[0]-60)
             blit(fr,sp,540,cap_y(t,bw),(0.82+0.18*back((t-a)/0.14)) if hl else 1)
+PH=945; _g=np.clip((np.arange(PH)-780)/(PH-1-780),0,1); PM=(1-_g*_g*(3-2*_g))[:,None,None].astype(np.float32); _p={}
+def panel(path,j):   # painel da meia tela (1080x945, um quadro por quadro do take), leitura sequencial
+    q=_p.get(path)
+    if not q or q[1]>j: q=_p[path]=[cv2.VideoCapture(path),0]
+    while q[1]<=j:
+        ok,f=q[0].read(); assert ok,(path,j); q[1]+=1
+    return f[:PH]
 def frame(src,i):
     s=next(s for s in SEG if s['f0']<=i<s['f1']); n=s['f1']-s['f0']; j=i-s['f0']; t=i/FPS
+    if s.get('split'):   # meia tela: apresentador desce, painel em cima com mascara suave, sem zoom e sem legenda
+        d=C.get('split_shift',0); f=cv2.resize(src,(W,H),interpolation=cv2.INTER_CUBIC); f=cv2.addWeighted(f,1.35,cv2.GaussianBlur(f,(0,0),2),-0.35,0)
+        fr=np.vstack([np.repeat(f[:1],d,0),f[:H-d]]) if d else f.copy()
+        fr[:PH]=(panel(s['split'],j)*PM+fr[:PH]*(1-PM)).astype(np.uint8); overlays(fr,t,False); return fr
     u=j/max(1,n-1)
     u={'lin':u,'out':out3(u),'punch':out3(j/7),'push':(lambda v:v*v*(3-2*v))(min(j/18,1))}[s.get('ease','lin')]; z=s['z0']+(s['z1']-s['z0'])*u
     if s.get('ease')=='punch': z+=0.03*max(0,j-7)/n
@@ -113,7 +124,7 @@ def reader(f0,n):   # conta quadros em vez de -ss: a busca por tempo chegou 1 qu
     p.wait()
 def nome(a):
     k,f0,f1=a
-    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),C.get('hl_color'),C.get('cap_y'),open(ME).read()]
+    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),C.get('hl_color'),C.get('cap_y'),C.get('split_shift'),os.path.getmtime(SEG[k]['split']) if SEG[k].get('split') else 0,open(ME).read()]
     out=f"takes/{k:02d}_{hashlib.md5(json.dumps(dep).encode()).hexdigest()[:10]}.mp4"; return out
 def chunk(a):
     k,f0,f1=a; os.makedirs('takes',exist_ok=True); out=nome(a)

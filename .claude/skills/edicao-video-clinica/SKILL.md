@@ -303,6 +303,11 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 - **Encaixe:** medir a primeira meia tela do vídeo (máscara e altura da cabeça) e repetir. No vídeo da chupeta: pessoa 70 px mais baixa (em 1280), máscara de 520 a 630. Entrar e sair em corte de tomada; `scripts/build_overlay.py`.
 - **Áudio:** medir sempre; esse veio a -32 LUFS e foi para -14.
 
+### 4l. Vídeo de passo a passo com apoio em meia tela
+- Uma meia tela por passo, com a cena entrando na palavra que nomeia o passo; ela fica sozinha quando mostra o objeto na mão, na abertura e na chamada final. Cerca de 1/3 do vídeo em meia tela, sem emendar tudo.
+- `build_panels.py` (lista `P`) gera `panel/<f0>.mp4` já com a passagem de 8 quadros; no `dyn.json` o take leva `"split": "panel/<f0>.mp4"`, `split_shift` desce a pessoa (topo da cabeça abaixo de y=865) e `hide` tira a legenda.
+- Banco grátis não tem raspador de língua, fio dental nem irrigador em uso (Pexels). Usar o 3D próprio: `dental3d.html` + `dental3d_render.js` (cenas `lingua`, `fio`, `jato`; precisa de `npm i three@0.170` na pasta; ~0,6 s por quadro; `node dental3d_render.js jato 1.5 q 0 149 1.1 0.2` = cena, nitidez, pasta, quadro inicial, final, velocidade, início). Dizer que é animação.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -351,3 +356,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 22 | 2026-12-22 | Trocou a última foto (bebê deitado) por trecho ainda não usado dos vídeos dela. | Confirma: foto parada incomoda. Antes de deixar foto, procurar trecho não usado nos vídeos que ela mandou. |
 | 23 | 2026-12-22 | Vídeo da chupeta: "onde não tem meia tela coloca um zoom in e zoom out". | Zoom lento 1,00↔1,16 ancorado no rosto, alternando in/out em cortes de tomada, nunca na meia tela (lista `Z` do `build_overlay.py`). |
 | 24 | 2026-12-22 | Vídeo da rotina bucal: "um pouco mais dinâmico mas sofisticado, sem letra colorida, com a legenda que a gente sempre faz". | Legenda 56 toda branca (`"hl_color": [255,255,255]`); destaque só no tamanho e num pop leve. Zoom por take com `ease: "push"` (aproximação macia em 0,6 s, dentro de takes longos). Se ela segura objetos, legenda no peito logo abaixo do queixo (y=1020), nunca sobre o objeto. Sem efeitos sonoros. |
+| 25 | 2026-12-22 | Rotina bucal v2: "coloca vídeos de apoio mostrando os passos que ela está falando" (e trocou a gravação). | Seção 4l. Fonte nova: comparar com a antiga, manter a edição do que não mudou e só refazer o trecho trocado. |
