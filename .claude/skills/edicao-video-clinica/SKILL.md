@@ -252,6 +252,7 @@ sem meia tela nem B-roll. Script: `scripts/build_dyn.py <wd> final` (`still t1,t
 - **Sem cartão de "Seguir"** no final (ela pediu para tirar).
 - Ícones: `icons/` (lata, requeijão, orégano, originais) + Fluent Emoji 3D da Microsoft (MIT) via
   `cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/<Nome>/3D/<nome>_3d.png`.
+- Nutricionista do vídeo da sardinha: **Oswaldo Carius** (com W; ele se apresenta como "nutri Oswaldo Carius").
 - Nome falado que não dá para confirmar: mostre só o que estiver legível (jaleco) e pergunte.
 - Modelo do plano: `project.dyn.example.json` (vira `dyn.json` no workdir).
 
