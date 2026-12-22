@@ -316,6 +316,7 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
 | 16 | 2026-12-22 | Ranking: pediu números sem encostar na margem e mandou o título exato em 3 linhas. | Margem mínima de ~110 px na lateral; título com o texto dela. (Seção 4j) |
 | 17 | 2026-12-22 | Achou as imagens do ranking feias: "pega as imagens igual a referência mais bonitinhas". | Refeitas com comida viva e apresentada (alecrim, limão, manjericão, tábua, prato, tigela). (Seção 4j) |
 | 18 | 2026-12-22 | Mandou ela mesma 8 imagens para o ranking (carnes em tábua redonda, peças inteiras, tilápia no prato, atum na alface). | Usar as imagens dela, na ordem enviada; é esse o estilo que ela quer. Item sem imagem nova mantém a anterior. Prato branco em fundo branco: o recorte perde o prato, refazer com elipse. |
+| 19 | 2026-12-22 | Ranking: imagens emboladas umas nas outras; pediu para afastar os números. | Ranking de 10: `y0 465, dy 116, slot 180x100, title_y 312`. A altura do slot tem de ser menor que `dy` (folga de ~15 px). |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
