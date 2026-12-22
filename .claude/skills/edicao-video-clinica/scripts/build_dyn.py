@@ -86,7 +86,7 @@ def overlays(fr,t,bw):
         blit(fr,sp,x,y,sc,al,clip)
     for a,b,s,hl in CAPS:
         if a<=t<b and s and not any(x<=t<y or 0<=x-a<0.13 for x,y in HIDE):
-            z=C.get('cap_size',78); sp=text(s,round(z*1.13) if hl else z,YEL if hl else WHITE,max(3,round(z/15.6)))
+            z=C.get('cap_size',78); sp=text(s,round(z*1.13) if hl else z,YEL if hl else WHITE,C.get('cap_stroke',max(3,round(z/15.6))))
             if C.get('cap_blur'): soft(fr,540,cap_y(t,bw),sp.shape[1]-60,sp.shape[0]-60)
             blit(fr,sp,540,cap_y(t,bw),(0.82+0.18*back((t-a)/0.14)) if hl else 1)
 PH=945; _g=np.clip((np.arange(PH)-780)/(PH-1-780),0,1); PM=(1-_g*_g*(3-2*_g))[:,None,None].astype(np.float32); _p={}
@@ -124,7 +124,7 @@ def reader(f0,n):   # conta quadros em vez de -ss: a busca por tempo chegou 1 qu
     p.wait()
 def nome(a):
     k,f0,f1=a
-    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),C.get('hl_color'),C.get('cap_y'),C.get('split_shift'),os.path.getmtime(SEG[k]['split']) if SEG[k].get('split') else 0,open(ME).read()]
+    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),C.get('hl_color'),C.get('cap_y'),C.get('cap_stroke'),C.get('split_shift'),os.path.getmtime(SEG[k]['split']) if SEG[k].get('split') else 0,open(ME).read()]
     out=f"takes/{k:02d}_{hashlib.md5(json.dumps(dep).encode()).hexdigest()[:10]}.mp4"; return out
 def chunk(a):
     k,f0,f1=a; os.makedirs('takes',exist_ok=True); out=nome(a)
