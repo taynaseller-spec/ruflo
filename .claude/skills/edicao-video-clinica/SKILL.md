@@ -243,7 +243,8 @@ sem meia tela nem B-roll. Script: `scripts/build_dyn.py <wd> final` (`still t1,t
   de impacto; aproximações leves de 3–10% no resto, ancoradas no rosto.
 - **Legenda padrão** (Montserrat ExtraBold 78, uma palavra, minúscula, y=1250), com as
   **palavras-chave em amarelo** (#FFE600, 88, com pop).
-- **Dados** em amarelo abaixo da legenda (y=1375) e comparações com ícones no topo livre
+- **Dados** em amarelo **no lugar da legenda** (y=1250; 2ª linha 1345) com `"hide_cap": true`: a legenda some
+  enquanto o dado está na tela. Nunca os dois juntos. O dado entra já na 1ª palavra dele. E comparações com ícones no topo livre
   (427mg × 240mg), entrando na palavra exata e saindo no corte do take. Não repita a mesma
   palavra em amarelo na legenda e na linha de dado.
 - "Ah nutri..." (fala do paciente) = **preto e branco**, mais perto (1,38) e levemente inclinado.
@@ -281,6 +282,7 @@ take; dados e ícones andam junto. Só entregue com mediana legenda−fala entre
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
 | 11 | 2026-12-22 | No vídeo da sardinha, incluí no final um cartão de perfil com botão "Seguir", copiado da referência; ela pediu para tirar. | Não usar cartão/botão de seguir, mesmo que a referência tenha. (Seção 4g) |
 | 12 | 2026-12-22 | Legenda do vídeo da sardinha aparecia um pouco atrasada: usei os tempos do whisper direto (62 de 147 palavras com mais de 0,1 s a corrigir). | Sempre realinhar a legenda antes de renderizar. (Seção 4h) |
+| 13 | 2026-12-22 | Linha de dado em amarelo logo abaixo da legenda ficou "embolada". | Quando o destaque aparece, a legenda some e ele ocupa o lugar dela (`hide_cap`). (Seção 4g) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 

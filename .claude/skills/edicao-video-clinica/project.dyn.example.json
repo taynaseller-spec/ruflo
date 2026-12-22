@@ -211,8 +211,9 @@
    "t1": 6.2,
    "text": "150g de sardinha",
    "x": 540,
-   "y": 1375,
-   "size": 70
+   "y": 1250,
+   "size": 76,
+   "hide_cap": true
   },
   {
    "kind": "text",
@@ -220,10 +221,11 @@
    "t1": 6.2,
    "text": "34g de proteína",
    "x": 540,
-   "y": 1475,
-   "size": 62,
+   "y": 1345,
+   "size": 68,
    "hl": false,
-   "anim": "left"
+   "anim": "left",
+   "hide_cap": true
   },
   {
    "kind": "icon",
@@ -290,12 +292,13 @@
   },
   {
    "kind": "text",
-   "t0": 11.94,
+   "t0": 11.74,
    "t1": 13.733333333333333,
    "text": "1 scoop e meio de whey",
    "x": 540,
-   "y": 1375,
-   "size": 64
+   "y": 1250,
+   "size": 70,
+   "hide_cap": true
   },
   {
    "kind": "icon",
@@ -358,8 +361,9 @@
    "t1": 22.833333333333332,
    "text": "quase metade do seu dia",
    "x": 540,
-   "y": 1375,
-   "size": 60
+   "y": 1250,
+   "size": 66,
+   "hide_cap": true
   },
   {
    "kind": "icon",
@@ -444,8 +448,9 @@
    "t1": 38.266666666666666,
    "text": "menos de 1 minuto",
    "x": 540,
-   "y": 1375,
-   "size": 66
+   "y": 1250,
+   "size": 72,
+   "hide_cap": true
   },
   {
    "kind": "icon",
@@ -489,8 +494,9 @@
    "t1": 45.03333333333333,
    "text": "escorra o óleo antes",
    "x": 540,
-   "y": 1375,
-   "size": 62
+   "y": 1250,
+   "size": 68,
+   "hide_cap": true
   }
  ],
  "flash": [

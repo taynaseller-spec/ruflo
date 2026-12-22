@@ -2,7 +2,8 @@
 Uso: python3 -I build_dyn.py <workdir> [final | still t1,t2,...]
 workdir: main.mp4, words.json (corrigido), dyn.json, ic/*.png, fonts/Montserrat-ExtraBold.ttf
 final renderiza em processos paralelos (um bloco de takes por nucleo) e junta sem recodificar; audio original copiado."""
-import json, subprocess, os, sys, re
+import json, subprocess, os, sys, re, hashlib
+ME=os.path.abspath(__file__)
 import numpy as np, cv2
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -59,6 +60,7 @@ CAPS=[]
 for k,w in enumerate(WORDS):
     t=re.sub(r'[.,!?;:]','',w['w']).strip(); nx=WORDS[k+1]['s'] if k+1<len(WORDS) else w['e']+0.4
     CAPS.append((w['s'],min(nx,w['e']+0.35),t if w.get('keep') else t.lower(),bool(w.get('hl'))))
+HIDE=[(e['t0'],e['t1']) for e in C['events'] if e.get('hide_cap')]     # destaque embaixo: a legenda some enquanto ele esta na tela
 def overlays(fr,t,bw):
     for e in C['events']:
         a,b=e['t0'],e['t1']
@@ -77,7 +79,7 @@ def overlays(fr,t,bw):
         if e['kind']=='icon' and u>0.28: y+=5*np.sin((u-0.28)*3)     # leve flutuacao
         blit(fr,sp,x,y,sc,al,clip)
     for a,b,s,hl in CAPS:
-        if a<=t<b and s:
+        if a<=t<b and s and not any(x<=t<y or 0<=x-a<0.13 for x,y in HIDE):
             sp=text(s,88 if hl else 78,YEL if hl else WHITE)
             blit(fr,sp,540,C.get('cap_y_bw',1250) if bw else C.get('cap_y',1250),(0.82+0.18*back((t-a)/0.14)) if hl else 1)
 def frame(src,i):
@@ -103,16 +105,20 @@ def reader(f0,n):   # conta quadros em vez de -ss: a busca por tempo chegou 1 qu
         yield np.frombuffer(b,np.uint8).reshape(SH,SW,3)
     p.wait()
 def chunk(a):
-    k,f0,f1=a; out=f'chunk{k}.mp4'
-    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-threads','1','-preset','fast','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','15360',out],stdin=subprocess.PIPE)
+    k,f0,f1=a; os.makedirs('takes',exist_ok=True)
+    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),open(ME).read()]
+    out=f"takes/{k:02d}_{hashlib.md5(json.dumps(dep).encode()).hexdigest()[:10]}.mp4"
+    if os.path.exists(out): return out      # take sem mudanca: reaproveita
+    tmp=out[:-4]+'.part.mp4'
+    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-threads','1','-preset','fast','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','15360',tmp],stdin=subprocess.PIPE)
     for i,src in enumerate(reader(f0,f1-f0),f0): e.stdin.write(frame(src,i).tobytes())
-    e.stdin.close(); assert e.wait()==0; return out
+    e.stdin.close(); assert e.wait()==0; os.replace(tmp,out); return out
 if __name__=='__main__':
     if sys.argv[2]=='still':
         ims=[cv2.resize(frame(next(reader(round(float(t)*FPS),1)),round(float(t)*FPS)),(360,640),interpolation=cv2.INTER_AREA) for t in sys.argv[3].split(',')]
         ims+=[ims[0]*0]*(-len(ims)%7); cv2.imwrite('still.png',np.vstack([np.hstack(ims[i:i+7]) for i in range(0,len(ims),7)]))
     else:
-        nc=os.cpu_count(); cuts=[s['f0'] for s in SEG]; b=sorted({min(cuts,key=lambda c:abs(c-N*k/nc)) for k in range(nc)})+[N]
-        with ProcessPoolExecutor(nc) as ex: outs=list(ex.map(chunk,[(k,b[k],b[k+1]) for k in range(len(b)-1)]))
+        jobs=sorted([(k,x['f0'],x['f1']) for k,x in enumerate(SEG)],key=lambda x:x[1]-x[2])     # um arquivo por take, os maiores primeiro
+        with ProcessPoolExecutor(os.cpu_count()) as ex: outs=sorted(ex.map(chunk,jobs))
         open('list.txt','w').write(''.join(f"file '{o}'\n" for o in outs))
         subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','list.txt','-i','main.mp4','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart','final.mp4'],check=True); print('OK')
