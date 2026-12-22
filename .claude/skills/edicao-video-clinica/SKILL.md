@@ -141,7 +141,7 @@ O padrão vale para **qualquer cliente**, não só a clínica (ex.: consultor de
 - **Nunca reaproveite B-roll de outro projeto.** Os clipes que estão na pasta `Imagens` podem ser
   de um vídeo anterior. Se o tema não bate, não use e não pergunte se pode usar.
 - **Sem B-roll do tema → busque você mesmo**, antes de perguntar. Neste ambiente só o
-  **Wikimedia Commons** é acessível (Pexels, Pixabay, Mixkit, Coverr etc. são bloqueados).
+  **Wikimedia Commons** é acessível (vídeos do Pexels também, ver 4k; Pixabay, Mixkit e Coverr não servem).
   Os vídeos de lá raramente servem; use **fotos**, de preferência as que vieram do Unsplash ou do
   Pexels (busque "<tema> Unsplash"). Use `scripts/commons.py` para buscar e `scripts/dl.py` para
   baixar (com retry para erro 429). Thumbs só em larguras padrão (**960/1280/1920**; 2560 falha), e
@@ -169,6 +169,7 @@ O padrão vale para **qualquer cliente**, não só a clínica (ex.: consultor de
   passou. Não insista além disso. Peça à usuária que coloque os vídeos na pasta **"Vídeos de apoio"**
   (pode ser pelo celular, no Pexels ou Mixkit) e dê a lista de termos de busca por fala do roteiro.
   Ela prefere **vídeos** a fotos ("não quero imagem de fotos, quero vídeos").
+- **Vídeos do Pexels funcionam por `videos.pexels.com`: ver Seção 4k.**
 - Mixkit até libera o host, mas devolve 429 (anti-robô). **Não tente contornar.** Pexels e
   Pixabay ficam bloqueados. Se a usuária puder, peça que ela baixe vídeos no Pexels ou Mixkit e
   salve na pasta Imagens; se não puder, use gráficos + as melhores fotos.
@@ -294,6 +295,14 @@ de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
   tilápia 14062110, tábua 30910208, prato 2611817, limão 38221002, folha de manjericão 6107728. Subir saturação/brilho ~10%.
   O Canva por aqui só devolve miniatura de 200 px e tem cota de IA: não contar com ele.
 
+### 4k. Vídeos do Pexels e meia tela igual à que já existe
+
+- **Achar:** WebSearch com `allowed_domains: pexels.com` (`pexels.com/video <tema>`); o id é o número no fim do link. `scripts/pexels_sheet.py` mostra as capas, inclusive dos ids vizinhos (mesma gravação). `scripts/pexels_video.py` acha o arquivo HD.
+- **Chupeta em vídeo quase não existe no Pexels:** usar fotos com zoom lento e avisar.
+- **Pesquisa citada na fala:** bandeira do país, depois a página real da notícia com marca-texto. Nunca inventar manchete.
+- **Encaixe:** medir a primeira meia tela do vídeo (máscara e altura da cabeça) e repetir. No vídeo da chupeta: pessoa 70 px mais baixa (em 1280), máscara de 520 a 630. Entrar e sair em corte de tomada; `scripts/build_overlay.py`.
+- **Áudio:** medir sempre; esse veio a -32 LUFS e foi para -14.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -337,3 +346,4 @@ python3 -I scripts/build.py $WD            # all | none (só re-mixa/legenda) | 
 `project.json`: `end`, `presenter_shift`, `title_lines`, `title_end`, `name_card{name,role,start,end}`,
 `keep_case`, `plan` = lista `[início, fim, modo, clipe, início_no_clipe]` cobrindo o vídeo inteiro
 sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (seção 3).
+| 20 | 2026-12-22 | Vídeo da chupeta: pediu bebês com chupeta, dormindo, dia a dia, e um trecho da pesquisa dos EUA, tudo "de meia tela igual tá a primeira imagem". | Quando o vídeo já traz uma meia tela pronta, medir a máscara e a posição da pessoa nela e repetir igual. Método na Seção 4k. |
