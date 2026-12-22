@@ -8,8 +8,8 @@ import numpy as np, cv2
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 os.chdir(sys.argv[1]); cv2.setNumThreads(1)
-FPS=30; W,H=1080,1920; YEL=(255,230,0); WHITE=(255,255,255)
-C=json.load(open('dyn.json')); WORDS=json.load(open('words.json'))
+FPS=30; W,H=1080,1920; WHITE=(255,255,255)
+C=json.load(open('dyn.json')); YEL=tuple(C.get('hl_color',(255,230,0))); WORDS=json.load(open('words.json'))
 SW,SH,N=C['src_w'],C['src_h'],C['frames']; SEG=C['segments']   # seg: f0,f1,z0,z1,ease,face[x,y],bw,rot
 FONT='fonts/Montserrat-ExtraBold.ttf'; _c={}
 def text(t,size,color,stroke=5):
@@ -92,7 +92,7 @@ def overlays(fr,t,bw):
 def frame(src,i):
     s=next(s for s in SEG if s['f0']<=i<s['f1']); n=s['f1']-s['f0']; j=i-s['f0']; t=i/FPS
     u=j/max(1,n-1)
-    u={'lin':u,'out':out3(u),'punch':out3(j/7)}[s.get('ease','lin')]; z=s['z0']+(s['z1']-s['z0'])*u
+    u={'lin':u,'out':out3(u),'punch':out3(j/7),'push':(lambda v:v*v*(3-2*v))(min(j/18,1))}[s.get('ease','lin')]; z=s['z0']+(s['z1']-s['z0'])*u
     if s.get('ease')=='punch': z+=0.03*max(0,j-7)/n
     k=W/SW*z; ax,ay=s['face']; r=np.deg2rad(s.get('rot',0)); c,q=np.cos(r)*k,np.sin(r)*k
     M=np.float64([[c,-q,ax-c*ax*SW/W+q*ay*SW/W],[q,c,ay-q*ax*SW/W-c*ay*SW/W]])     # rosto fica no lugar
@@ -113,7 +113,7 @@ def reader(f0,n):   # conta quadros em vez de -ss: a busca por tempo chegou 1 qu
     p.wait()
 def nome(a):
     k,f0,f1=a
-    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),open(ME).read()]
+    dep=[SEG[k],[e for e in C['events'] if e['t0']<f1/FPS and e['t1']>f0/FPS],[c for c in CAPS if c[0]<f1/FPS and c[1]>f0/FPS],HIDE,C.get('flash'),C.get('cap_blur'),C.get('cap_size'),C.get('hl_color'),C.get('cap_y'),open(ME).read()]
     out=f"takes/{k:02d}_{hashlib.md5(json.dumps(dep).encode()).hexdigest()[:10]}.mp4"; return out
 def chunk(a):
     k,f0,f1=a; os.makedirs('takes',exist_ok=True); out=nome(a)
