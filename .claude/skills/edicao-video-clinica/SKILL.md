@@ -389,3 +389,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 33 | 2026-12-22 | Skincare: "coloca em Montserrat". | Texto na tela é sempre Montserrat, mesmo quando a referência usa outra fonte. |
 | 34 | 2026-12-22 | Skincare: "afasta um pouco as palavras da margem". | Palavras laterais a pelo menos ~120 px da borda (em 1080), sem cobrir o rosto. |
 | 35 | 2026-12-22 | Skincare: "o título você pode mudar um pouco para não ficar tão igual a referência". | Referência serve para o formato; o título deve ter texto e desenho próprios (ex.: pergunta em negrito + linha menor embaixo). |
+| 36 | 2026-12-22 | Skincare: "abaixa um pouco o título". | Título não fica colado no topo: começar a ~165 px da borda de cima (em 1080x1920). |

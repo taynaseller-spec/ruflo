@@ -11,4 +11,4 @@ open('tela.html','w').write('''<meta charset=utf8><style>@font-face{font-family:
 body{margin:0;width:1080px;height:1920px;background:transparent;position:relative;overflow:hidden}img{position:absolute;filter:drop-shadow(0 8px 12px rgba(40,25,20,.32))}
 .l,.t{position:absolute;color:#fff;white-space:nowrap;text-shadow:0 1px 3px rgba(45,30,24,.55),0 0 16px rgba(45,30,24,.5)}
 .l{font:600 42px J;left:278px;transform:translate(-50%,-50%)}.t{left:540px;transform:translateX(-50%);font-family:J}</style>
-<div class=t style="top:118px;font-size:66px;font-weight:700;line-height:78px;text-align:center">Você passa na<br>ordem certa?</div><div class=t style="top:290px;font-size:42px;font-weight:500">Skincare da manhã <span style="font:40px 'Noto Color Emoji';text-shadow:none;vertical-align:2px">☀️</span></div>'''+h)
+<div class=t style="top:164px;font-size:66px;font-weight:700;line-height:78px;text-align:center">Você passa na<br>ordem certa?</div><div class=t style="top:334px;font-size:42px;font-weight:500">Skincare da manhã <span style="font:40px 'Noto Color Emoji';text-shadow:none;vertical-align:2px">☀️</span></div>'''+h)
