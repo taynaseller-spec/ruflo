@@ -1,0 +1,1 @@
+F="[0:v]scale=1188:2112:flags=lanczos,crop=1080:1920:108:0,split[a][b];[b]gblur=sigma=14,lutrgb=r=val*.74:g=val*.72:b=val*.71,format=rgba[s];[2:v]format=gray[m];[s][m]alphamerge[s2];[a][s2]overlay=format=auto[c];[c][1:v]overlay=format=auto,format=yuv420p"

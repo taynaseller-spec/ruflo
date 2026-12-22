@@ -325,6 +325,11 @@ Precisa de `three@0.170` em `node_modules` e das fontes Cormorant Garamond e Mon
 - `fin.py` põe a legenda padrão (48, branca, sem contorno, blur suave) e o card novo. O card novo segue o movimento do antigo e fica um pouco maior, para cobri-lo inteiro. Enquanto ele sobe, a legenda vai logo abaixo, nunca branca em cima do card branco.
 - Usar a legenda antiga para corrigir a transcrição ("pra", "deem"). Trecho sem fala fica sem legenda.
 
+### 4o. Tela fixa com lista de produtos (ex.: "ordem certa do skincare")
+- Título em cima (Jost fina), etapas à esquerda (Crimson Text), produtos deitados à direita, inteiros e com margem. Texto branco com o blurzinho suave atrás. Tudo aparece desde o primeiro quadro, como na referência.
+- `scripts/tela_produtos/`: `b.py` busca fotos dos produtos na loja Época Cosméticos (escolher rótulo em português e a versão exata do roteiro), `rec.py` recorta, `tela.py` + `t.js` montam a tela, `m.py` faz a máscara do blur, `go.sh` guarda o filtro do ffmpeg.
+- Produto não encosta na boca nem no rosto; "(Manhã)" não fica em cima de objeto do fundo: reenquadrar com zoom leve.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -380,3 +385,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 29 | 2026-12-22 | Alimentos x dentes: "faça bem parecido, mas não gostei desse fundo, tá bem grotesco, o perfil dela é bem sofisticado". | Copiar a ideia e a estrutura da referência, mas trocar o fundo por paleta neutra e elegante (ver 4m). O acabamento tem que combinar com o perfil da profissional. |
 | 30 | 2026-12-22 | Alimentos x dentes: "coloca umas imagens dos alimentos mais bonitas, igual da referência". | Alimento em vídeo comparativo = composição farta, colorida e com acabamento de propaganda, no mesmo estilo da referência (ver 4m). |
 | 31 | 2026-12-22 | Amálgama: "trocar essa legenda, colocar ela menor e do jeito que a gente usa com o blurzinho atrás e colocar esse card no final". | Vídeo pronto com legenda gravada: apagar a antiga e aplicar a padrão; card de perfil = o print enviado, com cantos arredondados (ver 4n). |
+| 32 | 2026-12-22 | Skincare da manhã: referência + roteiro com título, etapas e produtos. | Roteiro com "(texto na tela)" e produtos = tela fixa no layout da referência, com os produtos exatos do roteiro (ver 4o). |

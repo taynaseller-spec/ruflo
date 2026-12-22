@@ -1,0 +1,2 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+process.cwd()+'/tela.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:'tela.png',omitBackground:true});
+await p.addStyleTag({content:'img{visibility:hidden}'});await p.screenshot({path:'txt.png',omitBackground:true});await b.close()})()
