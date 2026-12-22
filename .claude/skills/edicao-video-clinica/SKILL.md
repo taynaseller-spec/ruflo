@@ -347,3 +347,4 @@ python3 -I scripts/build.py $WD            # all | none (só re-mixa/legenda) | 
 `keep_case`, `plan` = lista `[início, fim, modo, clipe, início_no_clipe]` cobrindo o vídeo inteiro
 sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (seção 3).
 | 20 | 2026-12-22 | Vídeo da chupeta: pediu bebês com chupeta, dormindo, dia a dia, e um trecho da pesquisa dos EUA, tudo "de meia tela igual tá a primeira imagem". | Quando o vídeo já traz uma meia tela pronta, medir a máscara e a posição da pessoa nela e repetir igual. Método na Seção 4k. |
+| 21 | 2026-12-22 | Mandou 5 vídeos de bebê com chupeta e animação dos dentes: "substitui algumas imagens por esses vídeos". | Vídeo dela tem prioridade sobre banco de imagens. Casar cada um com a fala (animação do céu da boca em "o céu da boca fica estreito"; chupeta na mão em "comece a tirar"). Texto queimado sai no recorte do painel. |
