@@ -266,6 +266,16 @@ renderizar, realinhe com `scripts/align.py` (modelos ONNX do Hugging Face:
 e aplique com `scripts/retime.py`: a palavra entra **0,06 s antes** do som, sem atravessar corte de
 take; dados e ícones andam junto. Só entregue com mediana legenda−fala entre −0,08 e 0.
 
+## 4i. Vídeo que já vem com meia tela pronta (2026-12-22)
+
+Ex.: podcast em cima, apresentador embaixo, depois ele sozinho. **Mexa só na parte em que ele está
+sozinho** (depois da meia tela): zoom in e zoom out alternados por take (1,08↔1,32, `punch` nas frases
+de impacto) e legenda palavra por palavra. Na meia tela, sem legenda e sem zoom.
+- "Blur no fundo" = desfoque suave **atrás da palavra da legenda** (`"cap_blur": true` no dyn.json),
+  **nunca** desfocar o cenário do vídeo.
+- `build_dyn.py` aceita `cap_y` por segmento e `hide: [[t0,t1]]` (trechos sem legenda).
+- Divida trechos longos sem zoom em vários segmentos (cada um vira um processo; renderiza mais rápido).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -283,6 +293,7 @@ take; dados e ícones andam junto. Só entregue com mediana legenda−fala entre
 | 11 | 2026-12-22 | No vídeo da sardinha, incluí no final um cartão de perfil com botão "Seguir", copiado da referência; ela pediu para tirar. | Não usar cartão/botão de seguir, mesmo que a referência tenha. (Seção 4g) |
 | 12 | 2026-12-22 | Legenda do vídeo da sardinha aparecia um pouco atrasada: usei os tempos do whisper direto (62 de 147 palavras com mais de 0,1 s a corrigir). | Sempre realinhar a legenda antes de renderizar. (Seção 4h) |
 | 13 | 2026-12-22 | Linha de dado em amarelo logo abaixo da legenda ficou "embolada". | Quando o destaque aparece, a legenda some e ele ocupa o lugar dela (`hide_cap`). (Seção 4g) |
+| 14 | 2026-12-22 | No vídeo do consórcio com podcast, entendi "um blur no fundo" como desfocar a sala e pus legenda também na meia tela. Ela corrigiu as duas coisas. | Blur é atrás da legenda; legenda e zoom só quando o apresentador está sozinho. (Seção 4i) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
