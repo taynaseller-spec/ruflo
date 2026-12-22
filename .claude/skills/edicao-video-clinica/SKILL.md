@@ -256,6 +256,15 @@ sem meia tela nem B-roll. Script: `scripts/build_dyn.py <wd> final` (`still t1,t
 - Nome falado que não dá para confirmar: mostre só o que estiver legível (jaleco) e pergunte.
 - Modelo do plano: `project.dyn.example.json` (vira `dyn.json` no workdir).
 
+## 4h. Sincronia da legenda (obrigatório em todo vídeo com legenda)
+
+Os tempos do whisper chegam **atrasados** (até 0,3 s, sobretudo em palavra depois de pausa). Antes de
+renderizar, realinhe com `scripts/align.py` (modelos ONNX do Hugging Face:
+`onnx-community/mms-300m-1130-forced-aligner-ONNX` → `onnx/model_quantized.onnx` e
+`onnx-community/wav2vec2-large-xlsr-53-portuguese-ONNX` → `onnx/model_q4.onnx`, mais o `vocab.json`)
+e aplique com `scripts/retime.py`: a palavra entra **0,06 s antes** do som, sem atravessar corte de
+take; dados e ícones andam junto. Só entregue com mediana legenda−fala entre −0,08 e 0.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -271,6 +280,7 @@ sem meia tela nem B-roll. Script: `scripts/build_dyn.py <wd> final` (`still t1,t
 | 9 | 2026-11-12 | V2 do consórcio: ela trocou o B-roll de abertura (vídeo novo na pasta), pediu para começar já em meia tela, sem transição de entrada, e pediu "efeitos sonoros mais comuns" no lugar dos sons v2 (sintéticos/etéreos). | `cold_open` + `sfx_style: common` (seção 4f). Sons familiares (whoosh, swipe, pop, ding) em vez de designs elaborados. |
 | 10 | 2026-11-12 | Na V3 do consórcio, depois de testar sons v2 e common, ela pediu para tirar todos os efeitos sonoros. | `"sfx": false` no project.json = só a voz. Para esta usuária, nos próximos vídeos, pergunte se ela quer efeitos sonoros antes de colocá-los (ou entregue sem e ofereça). |
 | 11 | 2026-12-22 | No vídeo da sardinha, incluí no final um cartão de perfil com botão "Seguir", copiado da referência; ela pediu para tirar. | Não usar cartão/botão de seguir, mesmo que a referência tenha. (Seção 4g) |
+| 12 | 2026-12-22 | Legenda do vídeo da sardinha aparecia um pouco atrasada: usei os tempos do whisper direto (62 de 147 palavras com mais de 0,1 s a corrigir). | Sempre realinhar a legenda antes de renderizar. (Seção 4h) |
 
 ## 6. Pipeline (scripts em `scripts/`)
 
