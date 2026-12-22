@@ -1,19 +1,21 @@
-# Meia tela em video que ja tem espaco acima da cabeca (video da chupeta). Copiar e ajustar a lista P.
+# Meia tela em video que ja tem espaco acima da cabeca (video da chupeta). Copiar e ajustar as listas P e Z.
 import cv2,numpy as np,subprocess as sp,json
 W,H,PH=1080,1920,945; SH=105; N=1967
 # (inicio, fim, tipo, id, ss, cx, cy, zoom0, zoom1)
-P=[(342,398,'v','6849022',2.0,.56,.5,1,1),
-(398,435,'p','6134673',0,.52,.5,1,1.04),
+P=[(342,435,'v','u4',2.95,.5,.565,1,1),
 (435,490,'v','7704860',3,.42,.5,1,1),
 (490,545,'n','',0,0,0,1,1.03),
-(545,589,'p','18642136',0,.60,.40,1.3,1.36),
+(545,589,'v','u5',10.9,.5,.44,1,1),
 (589,719,'v','7279101',1,.5,.42,1,1),
-(829,900,'p','8504230',0,.40,.45,1,1.06),
-(900,970,'p','6624183',0,.45,.4,1,1.06),
+(829,900,'v','u2',3.4,.5,.42,1,1),
+(900,970,'v','u1',0,.55,.47,1,1),
+(970,1040,'v','u3',4.3,.5,.49,1,1),
+(1040,1074,'v','u3',9.08,.5,.49,1,1),
 (1074,1157,'v','7918433',8.8,.6,.5,1,1),
 (1157,1240,'v','7279100',2,.5,.42,1,1),
 (1344,1396,'v','6392203',2,.5,.38,1,1),
-(1396,1522,'v','7509035',7.5,.47,.5,1,1)]
+(1396,1460,'v','u5',2.2,.5,.52,1,1),
+(1460,1522,'v','7509035',9.5,.47,.5,1,1)]
 def fit(im,cx,cy,z):
     h,w=im.shape[:2]; s=max(W/w,PH/h)*z; cw,ch=W/s,PH/s
     x=min(max(cx*w-cw/2,0),w-cw); y=min(max(cy*h-ch/2,0),h-ch)
@@ -49,11 +51,20 @@ def src(p,extra=8):
 g=np.clip((np.arange(PH)-780)/(PH-1-780),0,1); g=1-g*g*(3-2*g); M=g[:,None,None].astype(np.float32)
 i=sp.Popen(f'ffmpeg -v error -i main.mp4 -vf scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4 -vsync 0 -f rawvideo -pix_fmt bgr24 -',shell=True,stdout=sp.PIPE)
 o=sp.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -i main.mp4 -map 0:v -map 1:a -vf format=yuv420p -c:v libx264 -preset faster -crf 17 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a copy -movflags +faststart out.mp4',shell=True,stdin=sp.PIPE)
+# zoom so onde ela esta sozinha: (inicio, fim, z0, z1), trocando sempre em corte de tomada
+Z=[(206,342,1,1.16),(719,829,1.16,1),(1240,1344,1,1.16),(1522,1618,1.16,1),(1618,1740,1,1.16),(1740,1833,1.16,1),(1833,1967,1,1.16)]
+AX,AY=.46*W,.53*H
+def zoom(f,n):
+    for a,b,z0,z1 in Z:
+        if a<=n<b:
+            u=(n-a)/(b-a-1); u=.75*u+.25*u*u*(3-2*u); z=z0+(z1-z0)*u
+            return cv2.warpAffine(f,np.float32([[z,0,AX*(1-z)],[0,z,AY*(1-z)]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    return f
 gens={}; n=0
 while True:
     d=i.stdout.read(W*H*3)
     if len(d)<W*H*3: break
-    f=np.frombuffer(d,np.uint8).reshape(H,W,3)
+    f=np.frombuffer(d,np.uint8).reshape(H,W,3); f=zoom(f,n)
     for j,p in enumerate(P):
         if p[0]<=n<p[1]:
             if j not in gens: gens[j]=src(p)
