@@ -73,7 +73,7 @@ def cap(im,i,y):
     for q,w in enumerate(words):
         e=words[q+1]['s'] if q+1<len(words) else w['e']+.5
         if e-w['e']>.55:e=w['e']+.25
-        if w['s']<=t<e: text(im,((w['w'].lower().strip('.,;:!?'),48,800),),540,y,sig=13,dk=.6);return
+        if w['s']<=t<e: text(im,((w['w'].lower().strip('.,;:!?'),48,800),),540,y,sig=13,dk=.82);return
 nt=lambda v:f'{v:.1f}'.replace('.',',')
 K=.88;TY=1262;OX,OY=(W-CW*K)/2-60*K,TY-100*K       # cartao em cima, 80%
 @functools.lru_cache(20)
@@ -108,7 +108,7 @@ def frame(i,f,a=None,fg=None):
         c,a,sh,_=cardk('minhas notas',tuple((k,x,330,h) for k,x,h in FIM));e=(out((i-1171)/13)-1)*1060;X=OX+e;Y=OY;put(im,np.zeros(c.shape,np.float32)+(20,16,18),sh*(1-a),X,Y+8);put(im,c,a,X,Y)
         for (_,_,_,v,_,_),(k,x,h) in zip(B,FIM):
             m=Image.new('L',(140,70));ImageDraw.Draw(m).text((70,35),nt(v),255,font=F(42,800),anchor='mm');m=np.float32(m)/255;put(im,np.zeros((70,140,3),np.float32)+(34,28,30),m,OX+(60+x)*K-70+e,TY+385*K-35)
-    cap(im,i,1176);return im
+    cap(im,i,1090);return im
 def run(a0,b0,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a0/30-.001):.4f} -i in.mp4 -frames:v {b0-a0} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
     for i in range(a0,b0):
@@ -120,5 +120,5 @@ if sys.argv[1]=='t':
     for i in map(int,sys.argv[3:]):run(i,i+1,lambda i,m:o.append(cv2.resize(m,None,fx=.35,fy=.35,interpolation=3)))
     cv2.imwrite(sys.argv[2],np.hstack(o))
 else:
-    c,a0,b0=map(int,sys.argv[2:5]);e=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -c:v libx264 -preset medium -crf 16 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709 pA{c}.mp4",shell=True,stdin=-1)
+    c,a0,b0=map(int,sys.argv[2:5]);e=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -c:v libx264 -preset medium -crf 16 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709 pC{c}.mp4",shell=True,stdin=-1)
     run(a0,b0,lambda i,m:e.stdin.write(m.tobytes()));e.stdin.close();e.wait()
