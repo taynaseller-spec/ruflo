@@ -5,7 +5,7 @@ ez=lambda t:(lambda t:t*t*(3-2*t))(min(1,max(0,t)));out=lambda t:1-(1-min(1,max(
 # trechos: ini,fim,zoom ini,zoom fim,desce(px),ancora y
 SEG=[(0,183,1.0,1.16,0,820),(183,652,1,1,0,900),(652,694,1.02,1.15,0,900),(694,791,1.16,1.02,0,820),(791,1002,1,1,0,900),(1002,1124,1.02,1.17,0,850),
 (1124,1250,1.0,1.1,70,560),(1250,1404,1.12,1.0,130,560),(1404,1594,1.0,1.12,190,560),(1594,1627,1.12,1.09,70,560),(1627,1781,1.0,1.12,70,560),(1781,1936,1.12,1.0,60,560),(1936,2212,1.0,1.12,90,560),(2212,2323,1.17,1.0,0,820),(2323,2452,1.0,1.17,0,820)]
-CLIP=[(791,888),(888,932),(932,962),(962,1003)]
+CLIP=[(791,837),(837,888),(888,932),(932,962),(962,1003)]
 F=lambda s,w:(lambda f:(f.set_variation_by_axes([w]),f)[1])(ImageFont.truetype('fonts/Mont.ttf',s))
 @functools.lru_cache(200)
 def txt(lines,al='c',sig=16,dk=.62):
@@ -61,7 +61,7 @@ def frame(i,f,a=None,fg=None):
         cap(im,i,818);return im
     if 791<=i<1002:
         im=warp(f,1.02,400,820).astype(np.float32)
-        c=next(j for j,(b,e) in enumerate(CLIP) if b<=i<e);n=i-CLIP[c][0];L=len(os.listdir(f'br3/{c}'));p=cv2.imread(f'br3/{c}/{min(L,n+1):03d}.jpg').astype(np.float32);h,w=p.shape[:2];v=n/(CLIP[c][1]-CLIP[c][0]);zz=(1+.10*v if c%2==0 else 1.10-.10*v)*W/w
+        c=next(j for j,(b,e) in enumerate(CLIP) if b<=i<e);n=i-CLIP[c][0];L=len(os.listdir(f'br4/{c}'));p=cv2.imread(f'br4/{c}/{min(L,n+1):03d}.jpg').astype(np.float32);h,w=p.shape[:2];v=n/(CLIP[c][1]-CLIP[c][0]);zz=(1+.10*v if c%2==0 else 1.10-.10*v)*W/w
         p=cv2.warpAffine(p,np.float32([[zz,0,540-w/2*zz],[0,zz,480-h/2*zz]]),(W,960),flags=1,borderMode=cv2.BORDER_REPLICATE);panel(im,p)
         cap(im,i,818);return im
     im=warp(f,z,s[4],s[5]).astype(np.float32)
