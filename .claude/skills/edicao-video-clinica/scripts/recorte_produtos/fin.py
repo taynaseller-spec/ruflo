@@ -73,7 +73,7 @@ def frame(i,f,a=None,fg=None):
     lab(im,i,1290,1396,'cobre','nº 1',('peptídeos','de cobre'),'toda manhã',345,300)
     lab(im,i,1466,1586,'vichy','nº 2',('retinol',),'à noite, 3 a 4x na semana',345,235)
     lab(im,i,1618,1773,'isdin','nº 3',('protetor','solar'),'todos os dias',330,300)
-    for k,x,i0,h in(('cobre',185,1938,280),('vichy',327,1982,300),('ptiox',442,2006,272),('ag10',580,2055,272),('isdin',717,2092,262),('cerave',890,2148,190)):prod(im,k,x,500,h,i,i0,2202)
+    for k,x,i0,h in(('cobre',185,1938,292),('vichy',350,1982,306),('ag10',512,2055,284),('isdin',682,2092,280),('cerave',876,2148,206)):prod(im,k,x,500,h,i,i0,2202)
     cap(im,i,cy);return im
 def run(a0,b0,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a0/30-.001):.4f} -i in.mp4 -frames:v {b0-a0} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
