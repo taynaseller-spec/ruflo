@@ -92,6 +92,7 @@ def titulo():                              # duas tarjas amarelo-claro, canto re
 def frame(i,f,a=None,fg=None):
     s=next(s for s in SEG if s[0]<=i<s[1]);u=(i-s[0])/(s[1]-s[0]);z=s[2]+(s[3]-s[2])*(.5*u+.5*ez(u))
     im=warp(f,1.,0,0).astype(np.float32)
+    if i>=1172:return im          # 'e ja me segue': tela limpa
     c,a,sh=titulo();x=(W-a.shape[1])/2;put(im,np.zeros(c.shape,np.float32)+(20,16,18),sh*(1-a),x,142+3);put(im,c,a,x,142)
     for i0,i1,nm,v,tn,P in B:
         k0=IN[i0]
@@ -119,5 +120,5 @@ if sys.argv[1]=='t':
     for i in map(int,sys.argv[3:]):run(i,i+1,lambda i,m:o.append(cv2.resize(m,None,fx=.35,fy=.35,interpolation=3)))
     cv2.imwrite(sys.argv[2],np.hstack(o))
 else:
-    c,a0,b0=map(int,sys.argv[2:5]);e=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -c:v libx264 -preset medium -crf 16 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709 px{c}.mp4",shell=True,stdin=-1)
+    c,a0,b0=map(int,sys.argv[2:5]);e=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -c:v libx264 -preset medium -crf 16 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709 pA{c}.mp4",shell=True,stdin=-1)
     run(a0,b0,lambda i,m:e.stdin.write(m.tobytes()));e.stdin.close();e.wait()
