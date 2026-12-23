@@ -1,14 +1,16 @@
 import json,os,subprocess,wave,numpy as np
-V='../v7/';R=[(0,249),(336,512),(578,1298),(1670,1760),(2454,2783)];D=[.010,0,-.017,0]  # quadros mantidos; ajuste fino do ponto de audio por emenda
+V='../v7/';R=[(0,241),(315,512),(578,1298),(1670,1760),(2454,2783)];D=[.012,0,-.017,0]  # quadros mantidos; ajuste fino do ponto de audio por emenda
 for p in('fonts','panel'):
     if not os.path.exists(p):os.symlink(V+p,p)
 C=json.load(open(V+'dyn.json'));S=C['segments']
-S=[s for s in S if s['f0'] not in(314,358)]+[dict(f0=314,f1=421,z0=1.0,z1=1.09,ease='lin',face=[530,645])]
 S.sort(key=lambda s:s['f0'])
 for s in S:
     if s['f0']==1671:s['f0']=1670;s['f1']=1760
     if s['f0']==1593:s['f1']=1670
-W=json.load(open(V+'words.json'));ns=[];nw=[];o=0
+W=json.load(open(V+'words.json'))
+for w in W:
+    if w['w']=='antes' and 10.9<w['s']<11.1:w['s']=11.2
+ns=[];nw=[];o=0
 for a,b in R:
     for s in S:
         x,y=max(s['f0'],a),min(s['f1'],b)
