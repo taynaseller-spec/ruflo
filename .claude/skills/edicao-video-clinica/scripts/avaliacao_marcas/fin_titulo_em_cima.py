@@ -75,15 +75,24 @@ def cap(im,i,y):
         if e-w['e']>.55:e=w['e']+.25
         if w['s']<=t<e: text(im,((w['w'].lower().strip('.,;:!?'),48,800),),540,y,sig=13,dk=.6);return
 nt=lambda v:f'{v:.1f}'.replace('.',',')
-K=.80;OX,OY=(W-CW*K)/2-60*K,268-100*K       # cartao em cima, 80%
+K=.88;TY=1262;OX,OY=(W-CW*K)/2-60*K,TY-100*K       # cartao em cima, 80%
 @functools.lru_cache(20)
 def cardk(nome,P):
     q=lambda m:cv2.resize(m,None,fx=K,fy=K,interpolation=cv2.INTER_AREA)
     c,a,sh,b=card(nome,P);return q(c*a[...,None])/np.maximum(q(a),1e-3)[...,None],q(a),q(sh),q(b)
+@functools.lru_cache(1)
+def titulo():                              # duas tarjas amarelo-claro, canto reto, serifa estreita (padrao do perfil dela)
+    f=ImageFont.truetype('fonts/SourceSerif600.woff',92*3);Q=.81;L=('Nota pro','skincare coreano');bh=104;gap=13;P=24;w=1000;h=2*bh+gap+80
+    a=np.zeros((h,w),np.float32);m=np.zeros((h,w),np.float32)
+    for n,t in enumerate(L):
+        l,_,r_,_=f.getbbox(t);im=Image.new('L',(r_-l+60,bh*3));ImageDraw.Draw(im).text((30-l,bh*3*.715),t,255,font=f,anchor='ls')
+        t2=cv2.resize(np.array(im),(int(im.size[0]*Q/3),bh),interpolation=cv2.INTER_AREA).astype(np.float32)/255;tw=t2.shape[1];bw=tw+2*P-16;y=40+n*(bh+gap)
+        x=(w-bw)//2;a[y:y+bh,x:x+bw]=1;x=(w-tw)//2;m[y:y+bh,x:x+tw]=t2
+    m=m[...,None];return np.float32([174,245,250])*(1-m)+np.float32([12,10,10])*m,a,cv2.GaussianBlur(a,(0,0),10)*.12
 def frame(i,f,a=None,fg=None):
     s=next(s for s in SEG if s[0]<=i<s[1]);u=(i-s[0])/(s[1]-s[0]);z=s[2]+(s[3]-s[2])*(.5*u+.5*ez(u))
-    im=warp(f,1.,222,0).astype(np.float32)
-    text(im,(('Nota pro skincare coreano',50,800),),540,174,sig=16,dk=.45)
+    im=warp(f,1.,0,0).astype(np.float32)
+    c,a,sh=titulo();x=(W-a.shape[1])/2;put(im,np.zeros(c.shape,np.float32)+(20,16,18),sh*(1-a),x,142+3);put(im,c,a,x,142)
     for i0,i1,nm,v,tn,P in B:
         k0=IN[i0]
         if not k0<=i<i1+7:continue
@@ -93,12 +102,12 @@ def frame(i,f,a=None,fg=None):
         if g>0:c=c*(1-.58*g*body[...,None])+252*.58*g*body[...,None]                                        # produtos clareiam para a nota ficar limpa
         put(im,c,a,X,Y)
         if g>0:
-            q=(i/30-tn)/.3;k=.6+.4*out(q)+.08*np.sin(np.pi*min(1,max(0,q)));nc,na=scl(*nota(v),k*.86);put(im,nc,na*g,540-280+e,268+CH*K/2-112)
+            q=(i/30-tn)/.3;k=.6+.4*out(q)+.08*np.sin(np.pi*min(1,max(0,q)));nc,na=scl(*nota(v),k*.92);put(im,nc,na*g,540-280+e,TY+CH*K/2-112)
     if i>=1172:
         c,a,sh,_=cardk('minhas notas',tuple((k,x,330,h) for k,x,h in FIM));e=(out((i-1171)/13)-1)*1060;X=OX+e;Y=OY;put(im,np.zeros(c.shape,np.float32)+(20,16,18),sh*(1-a),X,Y+8);put(im,c,a,X,Y)
         for (_,_,_,v,_,_),(k,x,h) in zip(B,FIM):
-            m=Image.new('L',(140,70));ImageDraw.Draw(m).text((70,35),nt(v),255,font=F(42,800),anchor='mm');m=np.float32(m)/255;put(im,np.zeros((70,140,3),np.float32)+(34,28,30),m,OX+(60+x)*K-70+e,268+385*K-35)
-    cap(im,i,1470);return im
+            m=Image.new('L',(140,70));ImageDraw.Draw(m).text((70,35),nt(v),255,font=F(42,800),anchor='mm');m=np.float32(m)/255;put(im,np.zeros((70,140,3),np.float32)+(34,28,30),m,OX+(60+x)*K-70+e,TY+385*K-35)
+    cap(im,i,1176);return im
 def run(a0,b0,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a0/30-.001):.4f} -i in.mp4 -frames:v {b0-a0} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
     for i in range(a0,b0):
@@ -110,5 +119,5 @@ if sys.argv[1]=='t':
     for i in map(int,sys.argv[3:]):run(i,i+1,lambda i,m:o.append(cv2.resize(m,None,fx=.35,fy=.35,interpolation=3)))
     cv2.imwrite(sys.argv[2],np.hstack(o))
 else:
-    c,a0,b0=map(int,sys.argv[2:5]);e=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -c:v libx264 -preset medium -crf 16 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709 pw{c}.mp4",shell=True,stdin=-1)
+    c,a0,b0=map(int,sys.argv[2:5]);e=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -c:v libx264 -preset medium -crf 16 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709 px{c}.mp4",shell=True,stdin=-1)
     run(a0,b0,lambda i,m:e.stdin.write(m.tobytes()));e.stdin.close();e.wait()
