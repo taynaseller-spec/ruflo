@@ -335,6 +335,16 @@ Precisa de `three@0.170` em `node_modules` e das fontes Cormorant Garamond e Mon
 - Aqui o letreiro faz parte da animação: manter o visual do original, não trocar por Montserrat branca.
 - Manter a assinatura de quem criou o vídeo; nunca trocar pelo nome da cliente.
 
+### 4q. Pessoa recortada + anatomia + produtos (referência "face dump")
+
+Modelo em `scripts/recorte_produtos/` (`matte.py` recorta a pessoa com RVM, `recorta_embalagem.py` recorta os frascos, `fin.py` monta; `fin.py t saida.jpg 150 640` gera prévia de quadros, `fin.py r parte ini fim` renderiza em partes).
+
+- "Como na referência, mas não igual": manter a ideia (anatomia, top 3, produtos), trocar o visual. Sem figurinha de STOP, sem tela colorida, sem legenda colorida.
+- Anatomia atrás: pessoa recortada desce ~470 px; vídeo de apoio enviado pela usuária em fundo creme, retimado para a mudança cair na fala certa. Na volta, a pessoa sobe junto com o fundo real (nunca fusão de duas posições: dá imagem dupla).
+- Produtos acima da cabeça: descer o quadro esticando só o teto (`warp`), escurecer de leve o topo, frasco à esquerda + nº, nome e uso em Montserrat branca. Rotina completa: itens entram um a um na palavra.
+- Marcas do roteiro: usar a foto oficial da embalagem (site da marca ou farmácia), só o frasco, conferindo nome e versão. Sem marca informada, perguntar ou usar frasco neutro.
+- Legenda some enquanto o título ou o nome do produto repete a mesma palavra. Quadros pretos no fim do vídeo de apoio: conferir antes. Não usar `-shortest` (corta os quadros finais).
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
@@ -396,3 +406,4 @@ sem buracos. Monte o `plan` a partir da transcrição (frases) + `faces.json` (s
 | 35 | 2026-12-22 | Skincare: "o título você pode mudar um pouco para não ficar tão igual a referência". | Referência serve para o formato; o título deve ter texto e desenho próprios (ex.: pergunta em negrito + linha menor embaixo). |
 | 36 | 2026-12-22 | Skincare: "abaixa um pouco o título". | Título não fica colado no topo: começar a ~165 px da borda de cima (em 1080x1920). |
 | 37 | 2026-12-22 | Animação de Natal de outra profissional: "coloca em português e troca o nome". Fiz uma animação própria do zero e a usuária preferiu o vídeo original: "pode pegar esse vídeo, é só colocar em português". | Traduzir só o letreiro, igual ao original em estilo e tempo, mantendo a assinatura de quem criou (ver 4p). Não passar muito tempo numa versão própria sem mostrar uma prévia antes. |
+| 38 | 2026-12-23 | Vídeo da queda do rosto: "como na referência, mas não igual, coloca zoom in e zoom out e a legenda que sempre usamos". Durante a edição enviou o vídeo da anatomia envelhecendo e o roteiro com os produtos reais. | Mesma ideia com visual próprio (ver 4q). Zoom alternado em cada tomada, legenda padrão, embalagens reais do roteiro no lugar de frascos genéricos. |
