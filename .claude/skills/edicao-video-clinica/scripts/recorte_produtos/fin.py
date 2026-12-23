@@ -3,7 +3,7 @@ from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);W,H,N=1080,1920,2452
 ez=lambda t:(lambda t:t*t*(3-2*t))(min(1,max(0,t)));out=lambda t:1-(1-min(1,max(0,t)))**3
 # trechos: ini,fim,zoom ini,zoom fim,desce(px),ancora y
-SEG=[(0,183,1.0,1.16,0,820),(183,642,1,1.04,470,1300),(642,694,1.0,1.13,0,900),(694,791,1.16,1.02,0,820),(791,1002,1,1,0,900),(1002,1124,1.02,1.17,0,850),
+SEG=[(0,183,1.0,1.16,0,820),(183,652,1,1,0,900),(652,694,1.02,1.15,0,900),(694,791,1.16,1.02,0,820),(791,1002,1,1,0,900),(1002,1124,1.02,1.17,0,850),
 (1124,1250,1.0,1.1,70,560),(1250,1404,1.12,1.0,130,560),(1404,1594,1.0,1.12,190,560),(1594,1627,1.12,1.09,70,560),(1627,1781,1.0,1.12,70,560),(1781,1936,1.12,1.0,60,560),(1936,2212,1.0,1.12,90,560),(2212,2323,1.17,1.0,0,820),(2323,2452,1.0,1.17,0,820)]
 CLIP=[(791,888),(888,932),(932,962),(962,1003)]
 F=lambda s,w:(lambda f:(f.set_variation_by_axes([w]),f)[1])(ImageFont.truetype('fonts/Mont.ttf',s))
@@ -35,13 +35,13 @@ def warp(f,z,D,ay,ax=560):   # desce o quadro esticando so o teto, depois zoom
     if D>0:  # suaviza a emenda
         S=np.interp(Y,yy,cv2.GaussianBlur(np.where(yy>T,yy-D,yy*(T-D)/T)[:,None].astype(np.float32),(1,0+121),22)[:,0]);S=np.where(Y>T+70,Y-D,S)
     k=f.shape[1]/W;return cv2.remap(f,np.float32(np.repeat(((X+.5)*k-.5)[None],H,0)),np.float32(np.repeat(((S+.5)*k-.5)[:,None],W,1)),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+def panel(im,p):
+    m=np.clip((900-np.arange(960))/170,0,1);m=(m*m*(3-2*m))[:,None,None].astype(np.float32);im[:960]=im[:960]*(1-m)+p*m
 def anat(i):
-    j=i-183;p=f'nv/a{j+1:04d}.jpg' if j<174 else f'nv/b{min(272,j-173):04d}.jpg';a=cv2.imread(p).astype(np.float32);z=1.0+.09*ez(j/460);s=W*.86/860*z
-    fill=np.median(a[40:260,815:850].reshape(-1,3),0);a=a*(250/fill)
-    v=cv2.warpAffine(a,np.float32([[s,0,-(z-1)*300],[0,s,-(z-1)*300]]),(W,H),flags=1,borderValue=(250,250,250))
-    fy=np.clip((1290-yy)/190,0,1);fy=(fy*fy*(3-2*fy))[:,None,None];rx=860*s-(z-1)*300;fx=np.clip((rx-4-xx)/46,0,1)[None,:,None];m=fy*fx
-    v=v*m+250*(1-m);g=1-.10*(yy/H)[:,None,None];return np.clip(v*np.float32([.885,.925,.965])*g,0,255)
-words=json.load(open('words.json'));HIDE=[(13.36,14.18),(38.55,41.62),(43.35,45.05),(49.10,49.85),(54.08,55.05),(61.60,64.50)]
+    j=i-183;p=f'nv/a{j+1:04d}.jpg' if j<174 else f'nv/b{min(272,j-173):04d}.jpg';a=cv2.imread(p).astype(np.float32);fill=np.median(a[40:260,815:850].reshape(-1,3),0);a=a*(250/fill)
+    s=W*.80/860*(1+.07*ez(j/469));v=cv2.warpAffine(a,np.float32([[s,0,0],[0,s,480-650*W*.80/860-(s-W*.80/860)*650]]),(W,960),flags=1,borderValue=(250,250,250))
+    m=np.clip((860*s-4-xx)/46,0,1)[None,:,None];return np.clip((v*m+250*(1-m))*np.float32([.885,.925,.965]),0,255)
+words=json.load(open('words.json'));HIDE=[(13.19,14.18),(38.55,41.62),(43.35,45.05),(49.10,49.85),(54.08,55.05),(61.60,64.50)]
 def cap(im,i,y):
     t=i/30+.001
     if any(a<=t<b for a,b in HIDE):return
@@ -54,25 +54,19 @@ def lab(im,i,i0,i1,k,n,nm,sub,sc,x):
     prod(im,k,x,500,sc,i,i0,i1);t=out((i-i0-5)/12)*(1-ez((i-i1)/8))
     if t>0 and i>i0+5:text(im,((n,40,500),)+tuple((l,66,800) for l in nm)+((sub,38,500),),x+130+18*(1-t),335,'l',t,dk=.5)
 def frame(i,f,a=None,fg=None):
-    s=next(s for s in SEG if s[0]<=i<s[1]);u=(i-s[0])/(s[1]-s[0]) if s[0]!=642 else max(0,(i-656)/38);z=s[2]+(s[3]-s[2])*(.5*u+.5*ez(u));cy=1400
-    if 183<=i<656:
-        q=1-ez((i-642)/14);D=470*q;zz=1.04*q+(1-q) if i>=642 else 1+.04*(i-183)/459;ay=900+400*q-D
-        A=warp(a,zz,0,ay);F2=warp(fg,zz,0,ay)
-        M=np.float32([[1,0,0],[0,1,D]]);A=cv2.warpAffine(A,M,(W,H),flags=1);F2=cv2.warpAffine(F2,M,(W,H),flags=1,borderMode=cv2.BORDER_REPLICATE);A=np.clip((A-14)/232,0,1)[...,None]
-        bg=anat(i)
-        if q<1: bg=bg*q+cv2.warpAffine(warp(f,zz,0,ay),M,(W,H),flags=1,borderMode=cv2.BORDER_REPLICATE)*(1-q)
-        im=bg*(1-A)+F2*A;im=np.clip(im,0,255).astype(np.float32);cy=1400+240*q
-        t=out((i-388)/12)*(1-ez((i-458)/9))
-        if i>388 and t>0:text(im,(('queda do rosto',84,800),),540,250+20*(1-t),k=t,sig=22,dk=.66)
-        cap(im,i,cy);return im
+    s=next(s for s in SEG if s[0]<=i<s[1]);u=(i-s[0])/(s[1]-s[0]) if True else 0;z=s[2]+(s[3]-s[2])*(.5*u+.5*ez(u));cy=1400
+    if 183<=i<652:
+        im=warp(f,1.0,400,900).astype(np.float32);panel(im,anat(i));t=1 if 396<=i<452 else 0
+        if t:text(im,(('queda do rosto',76,800),),540,195,sig=22,dk=.66)
+        cap(im,i,818);return im
     if 791<=i<1002:
-        q=ez((i-791)/11)*(1-ez((i-990)/12));z=1.02;im=warp(f,z,400*q,820).astype(np.float32)
-        c=next(j for j,(b,e) in enumerate(CLIP) if b<=i<e);n=i-CLIP[c][0];L=len(os.listdir(f'br/{c}'));p=cv2.imread(f'br/{c}/{min(L,n+1):03d}.jpg').astype(np.float32);h,w=p.shape[:2];v=n/(CLIP[c][1]-CLIP[c][0]);zz=(1+.10*v if c%2==0 else 1.10-.10*v)*W/w
-        p=cv2.warpAffine(p,np.float32([[zz,0,540-w/2*zz],[0,zz,480-h/2*zz]]),(W,960),flags=1,borderMode=cv2.BORDER_REPLICATE);m=np.clip((900-np.arange(960))/170,0,1);m=(m*m*(3-2*m)*q)[:,None,None].astype(np.float32);im[:960]=im[:960]*(1-m)+p*m
-        cap(im,i,1400+(818-1400)*(q>.5));return im
+        im=warp(f,1.02,400,820).astype(np.float32)
+        c=next(j for j,(b,e) in enumerate(CLIP) if b<=i<e);n=i-CLIP[c][0];L=len(os.listdir(f'br3/{c}'));p=cv2.imread(f'br3/{c}/{min(L,n+1):03d}.jpg').astype(np.float32);h,w=p.shape[:2];v=n/(CLIP[c][1]-CLIP[c][0]);zz=(1+.10*v if c%2==0 else 1.10-.10*v)*W/w
+        p=cv2.warpAffine(p,np.float32([[zz,0,540-w/2*zz],[0,zz,480-h/2*zz]]),(W,960),flags=1,borderMode=cv2.BORDER_REPLICATE);panel(im,p)
+        cap(im,i,818);return im
     im=warp(f,z,s[4],s[5]).astype(np.float32)
     if 1124<=i<2212:
-        g=ez((i-1150)/12)*(1-ez((i-2200)/12));im*=1-.38*g*yv;cy=1440
+        g=1;im*=1-.38*g*yv;cy=1440
     for i0,i1,big,sm in((1156,1244,'3 cuidados','essenciais para a pele'),(1848,1930,'rotina completa','em 5 passos')):
         t=out((i-i0)/13)*(1-ez((i-i1)/7))
         if i>i0 and t>0:text(im,((big,100,800),(sm,50,500)),540,330+22*(1-t),k=t,sig=22,dk=.5)
@@ -85,7 +79,7 @@ def run(a0,b0,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a0/30-.001):.4f} -i in.mp4 -frames:v {b0-a0} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
     for i in range(a0,b0):
         f=np.frombuffer(p.stdout.read(1280*720*3),np.uint8).reshape(1280,720,3);a=fg=None
-        if 183<=i<656:a=cv2.imread(f'mt/a{i:04d}.png',0).astype(np.float32);fg=cv2.imread(f'mt/f{i:04d}.jpg').astype(np.float32)
+        if 0:a=cv2.imread(f'mt/a{i:04d}.png',0).astype(np.float32);fg=cv2.imread(f'mt/f{i:04d}.jpg').astype(np.float32)
         snk(i,np.clip(frame(i,f,a,fg),0,255).astype(np.uint8))
 if sys.argv[1]=='t':
     o=[]
