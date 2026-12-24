@@ -1,7 +1,7 @@
 import sys,json,subprocess,functools,numpy as np,cv2;sys.path.insert(0,'.');import cards
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);W=json.load(open('words.json'));CX,CYL=540,1400
-HIDE=[(0,1.6),(25.3,26.9),(34.8,37.6)]          # o cartao ja diz a frase inteira
+HIDE=[(25.3,26.9),(34.8,37.6)]          # o cartao ja diz a frase inteira
 FO=ImageFont.truetype('fonts/Mont.ttf',50);FO.set_variation_by_axes([800])
 @functools.lru_cache(60)
 def leg(t):

@@ -46,7 +46,7 @@ def risco(x0,x1,y,c=BL,w=6):return R(x0,y-w/2,x1,y+w/2,c,w/2)
 wl=lambda t,s:F(s).getlength(t)/S
 CARD=[]
 # 1 gancho, ja pronto no quadro zero
-CARD.append((0,2.6,CR,410,[E(-1,pill(M,48,'NUNCA FAÇA',BL,CR,27)),E(-1,banco(M,155,1.0,NV,GO)),E(-1,T(M,268,'CONSÓRCIO',62,NV)),E(-1,T(M,342,'EM BANCO',50,BL)),E(1.36,xis(M,155,58,GO,13))]))
+CARD.append((0,2.6,CR,410,[E(-1,G(banco(M,118,1.15,NV,GO),T(M,258,'CONSÓRCIO',74,NV),T(M,342,'NO BANCO?',66,BL))),E(1.36,xis(M,118,64,GO,14))]))
 a=wl('O CONSÓRCIO',44);b=wl('QUEM TE VENDE',52)
 CARD.append((2.6,5.24,NV,350,[E(2.6,pill(M,52,'O PROBLEMA',GO,NV,25)),E(3.5,T(M,150,'O CONSÓRCIO',44,(190,198,212))),E(3.95,risco(M-a/2-14,M+a/2+14,152,GO,7),'risco'),E(4.24,G(T(M,252,'QUEM TE VENDE',52,CR)))]))
 LI=[('cartao','CARTÃO',6.7),('seguro','SEGURO',7.6),('prev','PREVIDÊNCIA',8.2),('emp','EMPRÉSTIMO',9.0),('cons','CONSÓRCIO',10.0)]
@@ -78,13 +78,14 @@ def base(ci):
     return a,cv2.GaussianBlur(a,(0,0),20)*.42
 def desenha(im,t,CY=450):
     for ci,(t0,t1,c,h,es) in enumerate(CARD):
-        sai=t1<37.4 and t1<=t<t1+.17          # o anterior se dissolve por baixo do novo
-        if not(t0<=t<t1 or sai):continue
-        k=1 if t0==0 else ez((t-t0+.07)/.24);out=(1-(t-t1)/.17 if sai else 1) if t1<37.4 else 1-ez((t-t1+.2)/.2)
+# corte seco: nunca dois cartoes na tela ao mesmo tempo
+        if not t0<=t<t1:continue
+        k=out=1
         a,sh=base(ci);fg=np.zeros(a.shape+(3,),np.float32)+np.float32(c[::-1])
         for ei,e in enumerate(es):
             q=ez((t-e.t)/(.30 if e.modo=='risco' else .24))
-            if t<e.t or q<=0:continue
+            if ei==0:q=1.                     # etiqueta ja vem com o cartao
+            elif t<e.t or q<=0:continue
             L=layer(ci,ei)
             if e.modo=='risco':L=L.copy();xs=np.nonzero(L[...,3].max(0)>.1)[0];L[:,int(xs[0]+(xs[-1]-xs[0]+2)*q):]=0;q2=1;dy=0
             else:q2=q;dy=int(round(12*(1-q)))
