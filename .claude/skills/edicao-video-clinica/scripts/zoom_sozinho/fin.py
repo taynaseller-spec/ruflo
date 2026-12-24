@@ -4,6 +4,7 @@ cv2.setNumThreads(1);I0,N=1216,2115
 W=[dict(w=w['w'],s=w['s']+38,e=w['e']+38) for w in json.load(open('words.json'))]
 W[0]['s'],W[1]['s'],W[2]['s']=json.load(open('ini.json'))
 k=next(i for i,w in enumerate(W) if w['w']=='Me');W[k]['s']=69.5;W.insert(k,dict(w='e',s=W[k]['s']-.1,e=W[k]['s']))
+next(w for w in W if w['w']=='lá' and abs(w['s']-56.64)<.05)['w']='lar'
 CX,CYL=540,1270
 # (quadro ini, zoom ini, zoom fim, modo[, t do gesto]) in=aproxima devagar, out=afasta devagar, punch/back=gesto rapido na palavra
 Z=[(1216,1.06,1.26,'s'),(1345,1.26,1.50,'q',45.78),(1406,1.46,1.16,'s'),(1482,1.44,1.52,'s'),(1514,1.12,1.42,'s'),(1622,1.18,1.42,'s'),(1696,1.42,1.03,'q',56.60),
@@ -30,7 +31,7 @@ def quadro(i,f):
         if w['s']<=t<e:
             a,b=leg(w['w'].lower().strip('.,;:!')) ;l=a.shape[1];R=im[CYL-100:CYL+100,CX-l//2:CX-l//2+l];R[:]=R*(1-b[...,None])+12*b[...,None];R[:]=R*(1-a[...,None])+255*a[...,None]
     return np.uint8(im)
-def fonte(i):return 1212 if 1213<=i<1216 else 1218 if i in(1216,1217) else i      # tira o clarao branco: corte seco
+def fonte(i):return i      # flash branco da passagem e dela: manter
 def run(a,b,snk):
     c=cv2.VideoCapture('in.mp4');a0=min(fonte(a),a);c.set(1,a0);C={};n=a0
     for i in range(a,b):
