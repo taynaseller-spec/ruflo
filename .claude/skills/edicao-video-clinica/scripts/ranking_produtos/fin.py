@@ -4,7 +4,8 @@ cv2.setNumThreads(1);W=json.load(open('words.json'));N=2985
 Lk=lambda w:w['w'].lower().strip('.,;:?!')
 def T(ph,k=0):
     p=ph.split();return [W[i]['s'] for i in range(len(W)) if [Lk(w) for w in W[i:i+len(p)]]==p][k]
-XN,XI,Y0,DY=160,312,470,114;SW,SH=190,98;BX,BY,BW,BH=690,1385,430,430;CAP=(690,1040)
+CARD=0      # card do perfil no final: so se ela pedir
+XN,XI,Y0,DY=158,330,262,143;SW,SH=206,128;BX,BY,BW,BH=700,1368,470,490;CAP=(690,1040)
 O=[('super',10,'10º','super whey'),('nutri',9,'9º','nutri whey'),('turbo',8,'8º','black skull'),('mu',7,'7º','mais mu'),('dux',6,'6º','whey da dux'),('integral',5,'5º','integral 100%'),('bold',4,'4º','bold'),('wpink',3,'3º','whey da virginia'),('soldiers',2,'2º','soldiers'),('growth',1,'primeiro lugar','100% whey')]
 IT=[dict(n=n,s=s,tp=T(p),i=T(q)-.05) for n,s,p,q in O]
 for a,b in zip(IT,IT[1:]):a['g']=b['tp']-.05
@@ -29,13 +30,15 @@ def sombra(rgb,a,p=50,dy=12,sg=14,op=.5):
     s=np.roll(cv2.GaussianBlur(a,(0,0),sg),dy,0)*op;return np.dstack([rgb*a[...,None],(a+s*(1-a))*255]).astype(np.float32)
 @functools.lru_cache(40)
 def prod(n,peq):
-    q=cv2.imread(f'ic/{n}.png',-1);h,w=q.shape[:2];s=min(BW/w,BH/h)
-    s2=min(SW/h,SH/w)
+    q=cv2.imread(f'ic/{n}.png',-1);h,w=q.shape[:2]
+    k=np.clip(w/h,116/SW,SH/SW)*h/w;q=cv2.resize(q,None,fx=(1+(k-1)*(1 if peq else 0)),fy=1,interpolation=cv2.INTER_AREA);h,w=q.shape[:2]   # lista: todos com o mesmo comprimento e quase a mesma altura
+    s=min(BW/w,BH/h)
+    s2=SW/h
     if peq:s=s2
     q=q.astype(np.float32);q[...,:3]*=q[...,3:]/255;q=cv2.resize(q,None,fx=s,fy=s,interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC);q=np.clip(q,0,255);a=q[...,3];return sombra(np.where(a[...,None]>1,q[...,:3]*255/np.maximum(a[...,None],1),0).clip(0,255),a,*((24,4,6,.5) if peq else ())),s2/min(BW/w,BH/h)
 @functools.lru_cache(1)
 def card():
-    q=np.median([cv2.imread(f) for f in sorted(glob.glob('cf*.png'))[-12:]],0).astype(np.uint8)[893:1103,139:582];q=cv2.resize(q,None,fx=560/q.shape[1],fy=560/q.shape[1],interpolation=cv2.INTER_CUBIC)
+    q=np.median([cv2.imread(f) for f in sorted(glob.glob('cf*.png'))[-12:]],0).astype(np.uint8)[893:1103,139:582];q=cv2.resize(q,None,fx=500/q.shape[1],fy=500/q.shape[1],interpolation=cv2.INTER_CUBIC)
     q=cv2.copyMakeBorder(q,14,14,0,0,cv2.BORDER_CONSTANT,value=(255,255,255));h,w=q.shape[:2];m=Image.new('L',(w*2,h*2));ImageDraw.Draw(m).rounded_rectangle([0,0,w*2-1,h*2-1],52,fill=255);return sombra(q,cv2.resize(np.uint8(m),(w,h),interpolation=cv2.INTER_AREA))
 @functools.lru_cache(60)
 def leg(t):
@@ -43,11 +46,12 @@ def leg(t):
 o3=lambda u:1-(1-min(max(u,0),1))**3
 B,L=(255,255,255),(255,122,0)
 def quadro(i,f):
-    im=cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32);t=i/30+.001;sc=POP[i] if i<6 else 1
-    put(im,glow(('TOP 10 WHEY','QUE SÃO WHEY','DE VERDADE'),56,(B,L,B)),540,302,min(sc,1.12))
+    im=cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32);t=i/30+.001;sc=1+.27*np.exp(-2.6*t)*np.cos(2*np.pi*1.7*t)          # titulo quica por ~1,5 s
+    put(im,glow(('TOP 10 WHEY','QUE SÃO WHEY','DE VERDADE'),56,(B,L,B)),700,302,sc)
     for e in IT:
         k=e['s'];u=t-e['tp'];z=1+.32*np.sin(np.pi*min(u/.36,1)) if 0<=u<.36 else 1
-        put(im,glow((str(k),),60,(L if e['tp']<=t<e['g']+.3 else B,)),XN,Y0+(k-1)*DY,sc*z)
+        v=t-.12-.11*(k-1);sn=0 if v<0 else 1-np.exp(-6.5*v)*np.cos(2*np.pi*2.1*v)*1.0      # numeros entram um a um, com balanco
+        put(im,glow((str(k),),66,(L if e['tp']<=t<e['g']+.3 else B,)),XN,Y0+(k-1)*DY,sn*z)
     for e in IT:
         if t<e['i']:continue
         yb=Y0+(e['s']-1)*DY;u=(t-e['g'])/.4
@@ -56,7 +60,7 @@ def quadro(i,f):
         if u<=0:put(im,P,BX+(1-o3((t-e['i'])/.3))*760,BY)
         else:
             u=u*u*(3-2*u);put(im,P,BX+(XI-BX)*u,BY+(yb-BY)*u,1+(s2-1)*u,90*u)
-    if t>=TC:put(im,card(),690+(1-o3((t-TC)/.32))*760,1385)
+    if CARD and t>=TC:put(im,card(),722+(1-o3((t-TC)/.32))*760,1385)
     for q,w in enumerate(W):
         e=W[q+1]['s'] if q+1<len(W) else w['e']+.4
         if e-w['e']>.5:e=w['e']+.25
