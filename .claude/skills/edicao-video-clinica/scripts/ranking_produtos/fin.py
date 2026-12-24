@@ -7,11 +7,12 @@ def T(ph,k=0):
 CARD=0      # card do perfil no final: so se ela pedir
 XN,XI,Y0,DY=158,330,262,143;SW,SH=206,128;BX,BY,BW,BH=700,1368,470,490;CAP=(690,1040)
 O=[('super',10,'10º','super whey'),('nutri',9,'9º','nutri whey'),('turbo',8,'8º','black skull'),('mu',7,'7º','mais mu'),('dux',6,'6º','whey da dux'),('integral',5,'5º','integral 100%'),('bold',4,'4º','bold'),('wpink',3,'3º','whey da virginia'),('soldiers',2,'2º','soldiers'),('growth',1,'primeiro lugar','100% whey')]
-IT=[dict(n=n,s=s,tp=T(p),i=T(q)-.05) for n,s,p,q in O]
+IT=[dict(n=n,s=s,tp=T(p),i=T(q)+.06-.2)   # T ja vem .06 antes da voz: chega ao lugar junto com a palavra
+    for n,s,p,q in O]
 for a,b in zip(IT,IT[1:]):a['g']=b['tp']-.05
 IT[-1]['g']=T('é o meu preferido');TC=T('só seguir')-.35
 F=lambda s:(lambda f:(f.set_variation_by_axes([800]),f)[1])(ImageFont.truetype('fonts/Mont.ttf',s))
-POP=[.9,.88,1.2,1.1,.92,.97]
+POP=[0,.88,1.3,1.11,.88,.95,1]
 @functools.lru_cache(200)
 def glow(ls,size,cs):       # brilho preto desfocado atras (padrao do ranking)
     f=F(size);lh=int(size*1.28);w=int(max(f.getlength(x) for x in ls))+120;h=lh*len(ls)+120;s=Image.new('L',(w,h));im=Image.new('L',(w,h));c=np.zeros((h,w,3),np.float32)
@@ -46,18 +47,17 @@ def leg(t):
 o3=lambda u:1-(1-min(max(u,0),1))**3
 B,L=(255,255,255),(255,122,0)
 def quadro(i,f):
-    im=cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32);t=i/30+.001;sc=1+.27*np.exp(-2.6*t)*np.cos(2*np.pi*1.7*t)          # titulo quica por ~1,5 s
+    im=cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32);t=i/30+.001;sc=float(np.interp(i/2.2,range(len(POP)),POP))      # titulo e numeros pulam juntos, como nas proteinas, 2,2x mais demorado
     put(im,glow(('TOP 10 WHEY','QUE SÃO WHEY','DE VERDADE'),56,(B,L,B)),700,302,sc)
     for e in IT:
         k=e['s'];u=t-e['tp'];z=1+.32*np.sin(np.pi*min(u/.36,1)) if 0<=u<.36 else 1
-        v=t-.12-.11*(k-1);sn=0 if v<0 else 1-np.exp(-6.5*v)*np.cos(2*np.pi*2.1*v)*1.0      # numeros entram um a um, com balanco
-        put(im,glow((str(k),),66,(L if e['tp']<=t<e['g']+.3 else B,)),XN,Y0+(k-1)*DY,sn*z)
+        put(im,glow((str(k),),66,(L if e['tp']<=t<e['g']+.3 else B,)),XN,Y0+(k-1)*DY,sc*z)
     for e in IT:
         if t<e['i']:continue
         yb=Y0+(e['s']-1)*DY;u=(t-e['g'])/.4
         if u>=1:put(im,prod(e['n'],1)[0],XI,yb,1,90);continue
         P,s2=prod(e['n'],0)
-        if u<=0:put(im,P,BX+(1-o3((t-e['i'])/.3))*760,BY)
+        if u<=0:put(im,P,BX+(1-o3((t-e['i'])/.2))*760,BY)
         else:
             u=u*u*(3-2*u);put(im,P,BX+(XI-BX)*u,BY+(yb-BY)*u,1+(s2-1)*u,90*u)
     if CARD and t>=TC:put(im,card(),722+(1-o3((t-TC)/.32))*760,1385)
