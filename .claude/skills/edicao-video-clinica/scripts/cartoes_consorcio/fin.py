@@ -14,8 +14,17 @@ def cap(im,t):
         if e-w['e']>.5:e=w['e']+.25
         if w['s']<=t<e:
             a,b=leg(w['w'].lower().strip('.,;:!?'));h,l=a.shape;R=im[CYL-100:CYL+100,CX-l//2:CX-l//2+l];R[:]=R*(1-b[...,None])+12*b[...,None];R[:]=R*(1-a[...,None])+255*a[...,None];return
+PW=740;PT=40.62                            # perfil desce de cima em 'e me segue'
+_p=cv2.imread('perfil.png');_p=cv2.resize(_p,(PW,int(_p.shape[0]*PW/_p.shape[1])),interpolation=cv2.INTER_AREA).astype(np.float32);PH=_p.shape[0]
+_m=Image.new('L',((PW+120)*2,(PH+120)*2));ImageDraw.Draw(_m).rounded_rectangle([120,120,(60+PW)*2,(60+PH)*2],64,fill=255);PA=cv2.resize(np.asarray(_m),(PW+120,PH+120),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+PS=cv2.GaussianBlur(PA,(0,0),18)*.42;PI=cv2.copyMakeBorder(_p,60,60,60,60,cv2.BORDER_REPLICATE)
+def perfil(im,t):
+    if t<PT:return
+    q=1-(1-min(1,(t-PT)/.36))**3;y=int(round(-PH-80+(450-PH/2-60+PH+80)*q));x=540-PW//2-60;c=max(0,-y)
+    if c>=PH+120:return
+    Z=im[y+c:y+PH+120,x:x+PW+120];s=PS[c:,:,None];a=PA[c:,:,None];Z[:]=Z*(1-s)+10*s;Z[:]=Z*(1-a)+PI[c:]*a
 def quadro(i,f):
-    im=cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32);t=i/30+.001;cards.desenha(im,t);cap(im,t);return np.clip(im,0,255).astype(np.uint8)
+    im=cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32);t=i/30+.001;cards.desenha(im,t);perfil(im,t);cap(im,t);return np.clip(im,0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i a.mp4 -frames:v {b-a} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
     for i in range(a,b):snk(quadro(i,np.frombuffer(p.stdout.read(1280*720*3),np.uint8).reshape(1280,720,3)))
