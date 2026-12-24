@@ -2,6 +2,8 @@ import sys,json,subprocess,functools,numpy as np,cv2,glob
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);W=json.load(open('words.json'));N=2985
 Lk=lambda w:w['w'].lower().strip('.,;:?!')
+NOME=('oswaldo','carius')      # nome da pessoa com inicial maiuscula na legenda
+Lg=lambda w:Lk(w).capitalize() if Lk(w) in NOME else Lk(w)
 def T(ph,k=0):
     p=ph.split();return [W[i]['s'] for i in range(len(W)) if [Lk(w) for w in W[i:i+len(p)]]==p][k]
 CARD=0      # card do perfil no final: so se ela pedir
@@ -64,7 +66,7 @@ def quadro(i,f):
     for q,w in enumerate(W):
         e=W[q+1]['s'] if q+1<len(W) else w['e']+.4
         if e-w['e']>.5:e=w['e']+.25
-        if w['s']<=t<e:put(im,leg(Lk(w)+('?' if '?' in w['w'] else '')),*CAP)
+        if w['s']<=t<e:put(im,leg(Lg(w)+('?' if '?' in w['w'] else '')),*CAP)
     return np.clip(im,0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i main.mov -frames:v {b-a} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
