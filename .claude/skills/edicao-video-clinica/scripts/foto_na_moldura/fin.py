@@ -41,14 +41,46 @@ FO=ImageFont.truetype('fonts/package/files/great-vibes-latin-400-normal.woff',19
 def lay(t,x):
     m=Image.new('L',(1080,1920));ImageDraw.Draw(m).text((x,Y),t,255,font=FO,anchor='ls');return np.float32(m)/255
 T1,T2=lay('Feliz',X),lay('Natal',X+FO.getlength('Feliz '));g=np.exp(-((np.arange(1920)-1450)/190.)**2)[:,None,None]*.6
+# texto amarelo-dourado que se escreve da esquerda p/ direita soltando brilhos
+rg=np.random.default_rng(11);xx=np.arange(1080,dtype=np.float32)[None];yy=np.arange(1920,dtype=np.float32)[:,None]
+WD=[(T1,13.03,.62),(T2,13.84,.62)]
+BB=[(np.where(a.max(0)>.1)[0][[0,-1]]) for a,_,_ in WD]
+GR=rg.random((1920,1080)).astype(np.float32);PHS=rg.random((1920,1080)).astype(np.float32)*6.28
+GR=cv2.GaussianBlur(GR,(0,0),.8);GR=(GR-GR.mean())/GR.std()
+COR=np.float32([[[40,190,255]]])*np.clip(1.12-.28*np.abs((yy-1430)/90.),.72,1.12)[...,None]
+PT=[]          # nasce, x, y, vx, vy, vida, tamanho, estrela
+for (a,t0,d),(x0,x1) in zip(WD,BB):
+    Yp,Xp=np.where(a>.6)
+    for k in rg.choice(len(Xp),260):
+        PT.append((t0+d*(Xp[k]-x0)/(x1-x0)+rg.uniform(-.03,.06),Xp[k]+rg.normal(0,7),Yp[k]+rg.normal(0,9),rg.normal(8,34),rg.normal(-12,38),rg.uniform(.45,1.25),rg.uniform(1.8,4.2),rg.random()<.22))
+    for k in rg.choice(len(Xp),34):   # cintilam sobre as letras ate o fim
+        PT.append((t0+d+rg.uniform(0,2.0),Xp[k],Yp[k],0,0,rg.uniform(.35,.7),rg.uniform(2.8,4.8),True))
+def estrela(L,x,y,r,k):
+    R=int(r*9)+3;X0,Y0=int(x)-R,int(y)-R
+    if X0<0 or Y0<0 or X0+2*R+1>1080 or Y0+2*R+1>1920:return
+    v,u=np.mgrid[-R:R+1,-R:R+1].astype(np.float32);u-=x-int(x);v-=y-int(y)
+    L[Y0:Y0+2*R+1,X0:X0+2*R+1]+=k*(np.exp(-(u*u+v*v)/(r*r*1.2))+.8*np.exp(-np.abs(u)/(r*2.2)-(v/(r*.33))**2)+.8*np.exp(-np.abs(v)/(r*2.2)-(u/(r*.33))**2))
 def txt(im,t):
-    u=lambda a,d=.28:(lambda v:v*v*(3-2*v))(min(max((t-a)/d,0),1));e=[u(13.03),u(13.86)]
-    if u(12.9,.5)==0:return im
-    im=im*(1-g*u(12.9,.5))
-    for a,k in zip((T1,T2),e):
-        if k:
-            a=np.roll(a,int(round((1-k)*14)),0);s=np.clip(cv2.GaussianBlur(cv2.dilate(a,np.ones((5,5))),(0,0),12),0,1)[...,None];im=im*(1-.6*s*k);q=(a*k)[...,None];im=im*(1-q)+np.float32([232,246,255])*q
-    return im
+    u=lambda a,d=.28:(lambda v:v*v*(3-2*v))(min(max((t-a)/d,0),1))
+    if t<12.9:return im
+    im=im*(1-g*u(12.9,.5));L=np.zeros((1920,1080),np.float32)
+    for (a,t0,d),(x0,x1) in zip(WD,BB):
+        if t<=t0:continue
+        fr=x0-30+(x1-x0+60)*min((t-t0)/d,1);m=np.clip((fr-xx)/26,0,1);b=a*m
+        s=np.clip(cv2.GaussianBlur(cv2.dilate(b,np.ones((5,5))),(0,0),12),0,1)[...,None];im=im*(1-.62*s)
+        gl=np.clip(1+.17*GR+.55*np.clip(GR-1.2,0,2)*(.5+.5*np.sin(t*9+PHS)),.62,2.1)[...,None]
+        c=np.clip(COR*gl+np.clip(gl-1.45,0,1)*150,0,255)
+        im=im*(1-b[...,None])+c*b[...,None]
+        L+=.35*cv2.GaussianBlur(b,(0,0),14)
+        if t<t0+d:L+=a*np.exp(-((xx-fr+13)/20)**2)*.9
+    for n,x,y,vx,vy,vd,r,e in PT:
+        q=(t-n)/vd
+        if 0<=q<1:
+            dt=t-n;k=np.sin(np.pi*min(q*1.0+.12,1))*(.75+.25*np.sin(dt*30+x));X_=x+vx*dt;Y_=y+vy*dt+22*dt*dt
+            if e:estrela(L,X_,Y_,r,k)
+            elif 8<X_<1072:
+                R=8;a0,b0=int(X_),int(Y_);v,w=np.mgrid[-R:R+1,-R:R+1].astype(np.float32);p=L[b0-R:b0+R+1,a0-R:a0+R+1];p+=k*np.exp(-((w-X_+a0)**2+(v-Y_+b0)**2)/(r*r*.9))
+    L=L[...,None];return im+L*np.float32([95,205,255])+np.clip(L-.7,0,1)*np.float32([150,50,0])
 def quadro(i):
     m=V[i] if i<S0 else E[i-S0];im=cv2.warpAffine(m,mat(i),(1080,1920),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
     im+=(im-cv2.GaussianBlur(im,(0,0),1.5))*.3
