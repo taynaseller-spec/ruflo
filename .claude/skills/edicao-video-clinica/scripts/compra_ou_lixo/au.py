@@ -1,6 +1,6 @@
 import numpy as np,subprocess,wave,re
 r=48000;x=np.frombuffer(subprocess.run('ffmpeg -v error -i src/v.mov -vn -ac 2 -ar 48000 -f s16le -',shell=True,capture_output=True).stdout,np.int16).reshape(-1,2)/32768
-src=open('fin.py').read();IT=eval(src[src.index('IT=[')+3:src.index('FIM=')]);FL=.36;n=len(x)
+src=open('fin.py').read();IT=eval(src[src.index('IT=[')+3:src.index('FIM=')]);FL=.42;n=len(x)
 def nv(a,b):
     s=x[int(a*r):int(b*r)].mean(1);h=960;e=np.array([np.sqrt((s[i:i+h]**2).mean()) for i in range(0,len(s)-h,h)]);return 20*np.log10(np.sqrt((np.sort(e)[-max(5,len(e)//4):]**2).mean())+1e-9)
 g=np.zeros(n);alvo=nv(22.9,28)

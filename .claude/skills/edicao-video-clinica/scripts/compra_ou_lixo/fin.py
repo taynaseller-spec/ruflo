@@ -4,7 +4,7 @@ cv2.setNumThreads(1);N=846
 # nome, entra, resposta (voz), lado (0 compra / 1 lixo), casa
 IT=[('isdin',-1,1.38,0,(473,0)),('rosa',1.9,3.22,1,(607,0)),('episol',3.8,4.86,0,(369,0)),('fluido',5.467,6.60,1,(711,0)),('anth',7.267,8.36,0,(265,0)),('vitc',8.833,10.28,1,(815,0)),
 ('cerave',10.867,11.90,0,(161,0)),('branca',12.567,13.58,1,(919,0)),('vichy',14.067,15.16,0,(473,1)),('gel',15.667,16.88,1,(607,1)),('ollie',17.5,18.44,0,(369,1)),('glow',18.967,20.22,1,(711,1)),('laranja',20.933,22.24,1,(815,1))]
-FIM=22.833;YB=(1328,1520);HP=170;HG=305;PX,PY=852,520;CY=1165;FL=.36
+FIM=22.833;YB=(304,452);HP=138;HG=330;PX,PY=540,1432;CY=172;FL=.42
 Wd=[(22.86,'e'),(23.02,'já'),(23.48,'me'),(23.68,'segue'),(23.90,'para'),(24.12,'acertar'),(24.48,'no'),(24.63,'protetor'),(24.98,'solar'),(25.24,'e'),(25.50,'já'),(25.68,'compartilha'),(26.03,'com'),(26.15,'aquela'),(26.31,'pessoa'),(26.63,'que'),(26.85,'compra'),(27.06,'pelo'),(27.40,'cheirinho'),(28.0,'')]
 def fr(s):f=ImageFont.truetype('Fr.ttf',s);f.set_variation_by_axes([144,900,0,0]);return f
 def put(im,P,x,y,s=1,r=0,o=1):
@@ -42,9 +42,9 @@ def leg(t):
     f=ImageFont.truetype('Mont.ttf',50);f.set_variation_by_axes([800]);w=int(f.getlength(t))+140;im=Image.new('L',(w,200));ImageDraw.Draw(im).text((w/2,100),t,255,font=f,anchor='mm');a=np.float32(im)/255;b=np.clip(cv2.GaussianBlur(cv2.dilate(a,np.ones((13,13))),(0,0),13)*.75,0,1);A=a+b*(1-a);return np.dstack([np.repeat(a[...,None]*255,3,2),A*255]).astype(np.float32)
 @functools.lru_cache(1)
 def linha():
-    m=Image.new('L',(40*4,560*4));d=ImageDraw.Draw(m)
-    for y in range(4,540,46):d.rounded_rectangle([15*4,y*4,25*4,(y+30)*4],20,fill=255)
-    a=cv2.resize(np.array(m),(40,560),interpolation=3);return som(np.full((560,40,3),255,np.uint8),a,op=.35,sg=5,dy=3)
+    m=Image.new('L',(40*4,410*4));d=ImageDraw.Draw(m)
+    for y in range(4,390,46):d.rounded_rectangle([15*4,y*4,25*4,(y+30)*4],20,fill=255)
+    a=cv2.resize(np.array(m),(40,410),interpolation=3);return som(np.full((410,40,3),255,np.uint8),a,op=.35,sg=5,dy=3)
 eo=lambda u:1-(1-min(max(u,0),1))**3
 def pop(u):return float(np.interp(u,[0,.45,.7,1],[.2,1.1,.97,1]))
 def pulso(t,L,z):    # card da um pulinho quando recebe o produto
@@ -61,9 +61,9 @@ def quadro(i,f):
             if a<=t<b and w:put(im,leg(w),540,1240)
         return im.clip(0,255).astype(np.uint8)
     im=f.astype(np.float32)
-    put(im,tarja('Escolha o certo',560,98,(253,250,205),(250,245,174),64,10,None,22),540,172,1,-2)
-    put(im,tarja('Saiba o que evitar',760,112,(250,245,174),(246,238,150),78,12,None,22),540,274,1,-2)
-    put(im,linha(),540,1385)
+    put(im,tarja('Escolha o certo',560,98,(253,250,205),(250,245,174),64,10,None,22),540,1070,1,-2)
+    put(im,tarja('Saiba o que evitar',760,112,(250,245,174),(246,238,150),78,12,None,22),540,1172,1,-2)
+    put(im,linha(),540,324)
     put(im,tarja('Compra',410,108,(58,214,52),(16,170,28),66,0,'1f4b8'),315,CY,pulso(t,CH[0],.07))
     put(im,tarja('Lixo',410,108,(246,44,44),(206,8,14),66,0,'1f5d1-fe0f'),765,CY,pulso(t,CH[1],.07))
     for n,e,a,l,(x,r) in IT:
@@ -72,7 +72,8 @@ def quadro(i,f):
         if u>=1:put(im,prod(n,HP),x,YB[r],1);continue
         if u<=0:put(im,prod(n,HG),PX,PY,pop((t-e)/.2) if e>=0 else 1)
         else:
-            v=u*u*(3-2*u);vx=v if l else v**2.6;vy=v if l else 1-(1-v)**1.7;s=1+(HP/HG-1)*(v if l else vy);put(im,prod(n,HG),PX+(x-PX)*vx,PY+(YB[r]-PY)*vy,s,(10 if l else -14)*np.sin(np.pi*v))
+            v=u*u*(3-2*u);cx=970 if l else 110;c=((1-v)**3,3*v*(1-v)**2,3*v*v*(1-v),v**3)     # sobe pela lateral, sem passar no rosto
+            put(im,prod(n,HG),c[0]*PX+(c[1]+c[2])*cx+c[3]*x,c[0]*PY+c[1]*1230+c[2]*620+c[3]*YB[r],1+(HP/HG-1)*min(1,v*1.35),(12 if l else -12)*np.sin(np.pi*v))
     return im.clip(0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i src/v.mov -frames:v {b-a} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
