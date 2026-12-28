@@ -56,8 +56,8 @@ def quadro(i,q):
     im=cv2.addWeighted(im,1.35,cv2.GaussianBlur(im,(0,0),1.6),-.35,0).astype(np.float32)
     if j is not None:
         put(im,titulo(),540,265)
-        if t>=r-.06:
-            u=(t-r+.06);e=mola(u/.62);x=235 if ok else 845;sg=1 if ok else -1
+        if t>=r-.12:
+            u=(t-r+.12);e=mola(u/.62);x=235 if ok else 845;sg=1 if ok else -1
             if t>b-.2:e=1-((t-b+.2)/.2)**2
             rot=sg*(6+26*(1-min(e,1.2)))+2.2*np.sin(u*5.5)*np.exp(-u*.5);pl=placa(ok);h,w=pl.shape[:2]
             put(im,pl,x,1275+(1-e)*760,1,rot,(w/2,h-45))
