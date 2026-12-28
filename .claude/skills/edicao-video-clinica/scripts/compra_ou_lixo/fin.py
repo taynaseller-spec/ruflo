@@ -77,7 +77,13 @@ def quadro(i,f):
     return im.clip(0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i src/v.mov -frames:v {b-a} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
-    for i in range(a,b):snk(quadro(i,np.frombuffer(p.stdout.read(1080*1920*3),np.uint8).reshape(1920,1080,3)))
+    ant=None
+    for i in range(a,b):
+        q=np.frombuffer(p.stdout.read(1080*1920*3),np.uint8).reshape(1920,1080,3)
+        if i%120==0 and ant is not None:      # quadro-chave do original vem com manchas de cor: puxa a cor do quadro anterior
+            y=cv2.cvtColor(q,cv2.COLOR_BGR2YCrCb).astype(np.float32);d=cv2.cvtColor(ant,cv2.COLOR_BGR2YCrCb).astype(np.float32)[...,1:]-y[...,1:]
+            y[...,1:]+=cv2.GaussianBlur(d,(0,0),4);q=cv2.cvtColor(np.uint8(y.clip(0,255)+.5),cv2.COLOR_YCrCb2BGR)
+        ant=q;snk(quadro(i,q))
 if sys.argv[1]=='t':
     o=[]
     for i in map(int,sys.argv[2:]):run(i,i+1,lambda m:o.append(cv2.resize(m,None,fx=.42,fy=.42,interpolation=3)))
