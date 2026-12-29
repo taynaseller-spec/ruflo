@@ -49,7 +49,7 @@ def quadro(i,q):
             e=ease((t-ti+.04+1/30)/.30);m=item(nm)
             if e<1:m=m.copy();m[...,3]*=min(1,e*2)
             put(im,m,846 if ok_ else 234,YS[k//2],.5*(1.30-.30*e))      # entra em zoom out
-    if t>=TC:put(im,perfil(),540,1450+(1-ease((t-TC)/.45))*760)
+    if t>=TC:put(im,perfil(),540,1450+(1-ease((t-TC)/.36))*760)
     k=max((n for n,(a_,_) in enumerate(W) if a_-.04<=t),default=None)
     if k is not None:
         a_=W[k][0];f=W[k+1][0]-.04 if k+1<len(W) else N/30;ini=(S[j][0] if j is not None else CTA)-.06
