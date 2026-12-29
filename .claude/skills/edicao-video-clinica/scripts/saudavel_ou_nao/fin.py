@@ -27,20 +27,20 @@ def brilho(im,cx,cy,ok,f):
     x0,y0=max(x,0),max(y,0);x1,y1=min(x+960,1080),min(y+600,1920);g=g[y0-y:y1-y,x0-x:x1-x];D=im[y0:y1,x0:x1];c=np.array((90,235,120) if ok else (90,90,255),np.float32);D[:]=D*(1-g)+c*g
 @functools.lru_cache(None)
 def item(nm):
-    m=cv2.imread(f'ic/{nm}.png',-1);W,H=TAM.get(nm,(236,186));k=2*min(W/m.shape[1],H/m.shape[0]);m=m.astype(np.float32);m[...,:3]*=m[...,3:]/255;m=cv2.resize(m,None,fx=k,fy=k,interpolation=3 if k<1 else 2);A=m[...,3:];m[...,:3]/=np.maximum(A/255,1e-3)
+    m=cv2.imread(f'ic/{nm}.png',-1);W,H=TAM.get(nm,(272,214));k=2*min(W/m.shape[1],H/m.shape[0]);m=m.astype(np.float32);m[...,:3]*=m[...,3:]/255;m=cv2.resize(m,None,fx=k,fy=k,interpolation=3 if k<1 else 2);A=m[...,3:];m[...,:3]/=np.maximum(A/255,1e-3)
     return som(m[...,:3].clip(0,255),A[...,0].clip(0,255),op=.45,sg=16,dy=12,P=70)
-TAM={'bombons':(218,190),'turma':(222,182),'bolao':(214,190),'barra':(216,190)}
+TAM={'bombons':(250,216),'turma':(262,214),'bolao':(250,216),'barra':(246,216),'combo':(262,216)}
 @functools.lru_cache(1)
 def perfil(L=800):
     m=cv2.imread('src/card.jpg')[126:771];h=int(m.shape[0]*L/m.shape[1]);m=cv2.resize(m,(L,h),interpolation=3);a=Image.new('L',(L*4,h*4));ImageDraw.Draw(a).rounded_rectangle([0,0,L*4-1,h*4-1],38*4,fill=255);return som(m,np.array(a.resize((L,h),1)),op=.45,sg=16,dy=10,P=60)
 def mola(u):return 1-np.exp(-6.2*u)*np.cos(9.2*u) if u>0 else 0
 def ease(u):u=min(max(u,0),1);return u*u*(3-2*u)
-YS=[418,628,838,1048]
+YS=[424,642,860,1078]
 def quadro(i,q):
     t=i/30;j=next((k for k,c in enumerate(S) if c[0]-1e-3<=t<c[1]-1e-3),None);c=next(k for k in range(9) if CUT[k]<=i<CUT[k+1]);fx,fy=ROSTO[c]
     if j is None:z=1.10-.10*min(1,(t-CTA)/(N/30-CTA))
     else:a,b,r,ok=S[j];z=1.10-.10*(t-a)/(b-a)      # só zoom out
-    s=1.70*z;tx=min(0,540-s*fx);ty=max(1920-1280*s,min(0,790-s*fy))
+    s=1.60*z;tx=min(0,540-s*fx);ty=max(1920-1280*s,min(0,790-s*fy))
     im=cv2.warpAffine(q,np.float32([[s,0,tx],[0,s,ty]]),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);im=cv2.addWeighted(im,1.35,cv2.GaussianBlur(im,(0,0),1.7),-.35,0).astype(np.float32)
     if j is not None:
         for ok_,x in((1,780),(0,300)):put(im,sinal(ok_),x,236)      # lado = para onde ele aponta
@@ -48,13 +48,13 @@ def quadro(i,q):
             if t<ti-.04:continue
             e=ease((t-ti+.04+1/30)/.30);m=item(nm)
             if e<1:m=m.copy();m[...,3]*=min(1,e*2)
-            put(im,m,858 if ok_ else 222,YS[k//2],.5*(1.30-.30*e))      # entra em zoom out
+            put(im,m,846 if ok_ else 234,YS[k//2],.5*(1.30-.30*e))      # entra em zoom out
     if t>=TC:put(im,perfil(),540,1450+(1-ease((t-TC)/.45))*760)
     k=max((n for n,(a_,_) in enumerate(W) if a_-.04<=t),default=None)
     if k is not None:
         a_=W[k][0];f=W[k+1][0]-.04 if k+1<len(W) else N/30;ini=(S[j][0] if j is not None else CTA)-.06
         if t<min(f,a_+1.1) and a_>=ini:
-            L_=leg(W[k][1]);put(im,L_,540,1192 if j is not None else 1135,min(1,560/(L_.shape[1]-140))*float(np.interp(t-a_+.04,[0,.08],[.93,1])))
+            L_=leg(W[k][1]);put(im,L_,540,1222 if j is not None else 1135,min(1,560/(L_.shape[1]-140))*float(np.interp(t-a_+.04,[0,.08],[.93,1])))
     return im.clip(0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i src/v.mp4 -frames:v {b-a} -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1);ant=None
