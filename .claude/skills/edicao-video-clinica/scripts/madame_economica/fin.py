@@ -7,7 +7,9 @@ TI=[(0,'Hidratante corporal',880),(5.067,'Anti-idade',560),(10.533,'Antioxidante
 IT=[('lip',1.02,5.067,0),('cer',3.72,5.067,1),('vic',6.28,10.533,0),('cre',8.92,10.533,1),('ski',11.46,14.833,0),('pri',13.30,14.833,1),('cic',16.66,FIM,0),('der',17.92,FIM,1)]
 PF=[(20.30,0),(21.36,1)];AM=22.62      # card do perfil de cada uma; aviaozinho de compartilhar
 FA=[(.1,0),(2.54,1),(5.24,0),(7.76,1),(10.74,0),(13.0,1),(15.86,0),(17.7,1),(19.94,0),(21.3,1)]   # de quem ela esta falando
-XX=(290,770);YL,YP,YC=1112,1352,1568;HP=360
+XX=(290,770);YL,YP,YC=1112,1330,1588;YR=1519
+PR=dict(lip='233,99',cer='99,99',vic='244,99',cre='149,99',ski='468,99',pri='68,99',cic='78,99',der='65,99')   # Pague Menos, 29/12/2026
+HP=318
 W="""0.05 a;0.40 madame;0.78 passa;1.10 Lipikar;1.54 no;1.72 corpo;2.50 a;2.70 econômica;3.23 vai de;3.80 CeraVe;4.34 intensiva;5.20 a;5.30 madame;5.64 dorme;6.10 com;6.35 retinol;7.00 da;7.23 Vichy;7.72 a;7.91 econômica;8.48 dorme;8.82 com;9.01 Retinal;9.75 da;10.10 Creamy
 10.70 a;10.84 vitamina;11.20 C da;11.50 madame;11.96 é da;12.18 SkinCeuticals;12.95 a da;13.35 econômica;13.86 é da;14.27 Principia;14.88 pra;15.05 acalmar;15.42 a;15.60 pele;15.84 a;16.13 madame;16.44 quer;16.76 Cicaplast;17.62 e a;17.98 econômica;18.33 resolve;18.64 com;18.83 Dermovance;19.32 Calm
 19.90 a;20.01 madame;20.34 já me;20.71 segue;21.20 e a;21.49 econômica;21.90 também;22.58 e;22.70 ainda;22.99 com as;23.48 amigas"""
@@ -59,6 +61,15 @@ def pulso(t,L,z):    # card da um pulinho quando recebe o produto
     return 1
 
 @functools.lru_cache(4)
+def titulo(txt):     # padrao do perfil da Cintia: Playfair Display, tarja amarela reta, cantos retos
+    S=4;f=ImageFont.truetype('PF.ttf',66*S);w=int(f.getlength(txt)*.96/S)+52;h=92;t=Image.new('L',(int(f.getlength(txt))+8*S,h*S));ImageDraw.Draw(t).text((4*S,h*S*.70),txt,255,font=f,anchor='ls')
+    a=cv2.resize(np.array(t),(w-52,h),interpolation=3).astype(np.float32)[...,None]/255;b=np.full((h,w,3),(163,237,245),np.float32);b[:,26:-26]=b[:,26:-26]*(1-a)+14*a;return som(b,np.full((h,w),255,np.uint8),op=.22,sg=8,dy=5)
+@functools.lru_cache(9)
+def preco(v):
+    S=4;f=ImageFont.truetype('Mont.ttf',36*S);f.set_variation_by_axes([800]);g=ImageFont.truetype('Mont.ttf',24*S);g.set_variation_by_axes([700]);a=g.getlength('R$')+7*S;b=f.getlength(v);w=int((a+b)/S)+40;h=54
+    im=Image.new('RGB',(w*S,h*S),(255,255,255));d=ImageDraw.Draw(im);y=h*S*.735;d.text((20*S,y),'R$',(90,90,95),font=g,anchor='ls');d.text((20*S+a,y),v,(18,18,22),font=f,anchor='ls')
+    m=Image.new('L',(w*S,h*S));ImageDraw.Draw(m).rounded_rectangle([0,0,w*S-1,h*S-1],12*S,fill=255);return som(cv2.resize(np.array(im)[...,::-1],(w,h),interpolation=3),cv2.resize(np.array(m),(w,h),interpolation=3),op=.45,sg=8,dy=5)
+@functools.lru_cache(4)
 def rot(txt,w,c):    # card de cada uma: cor solida, Montserrat
     S=4;h=82;m=Image.new('L',(w*S,h*S));ImageDraw.Draw(m).rounded_rectangle([0,0,w*S-1,h*S-1],14*S,fill=255);im=Image.new('RGB',(w*S,h*S),c);f=ImageFont.truetype('Mont.ttf',44*S);f.set_variation_by_axes([800]);ImageDraw.Draw(im).text((w*S/2,h*S/2),txt,(255,255,255),font=f,anchor='mm')
     return som(cv2.resize(np.array(im)[...,::-1],(w,h),interpolation=3),cv2.resize(np.array(m),(w,h),interpolation=3),op=.4)
@@ -67,7 +78,8 @@ def perfil():        # foto e @ tirados do print dela; sem numeros inventados
     S=3;w,h=370,330;im=Image.new('RGB',(w*S,h*S),(255,255,255));d=ImageDraw.Draw(im);D=138*S;x=(w*S-D)//2;y=22*S
     av=Image.open('av.png').convert('RGB').resize((D,D),Image.LANCZOS);mk=Image.new('L',(D,D));ImageDraw.Draw(mk).ellipse([0,0,D-1,D-1],fill=255)
     d.ellipse([x-6*S,y-6*S,x+D+6*S,y+D+6*S],fill=(225,227,231));d.ellipse([x-3*S,y-3*S,x+D+3*S,y+D+3*S],fill=(255,255,255));im.paste(av,(x,y),mk)
-    f=ImageFont.truetype('Mont.ttf',30*S);f.set_variation_by_axes([700]);d.text((w*S/2,200*S),'dracintiacolombino',(15,18,22),font=f,anchor='mm')
+    f=ImageFont.truetype('Mont.ttf',30*S);f.set_variation_by_axes([700]);f=ImageFont.truetype('Mont.ttf',28*S);f.set_variation_by_axes([700]);L=f.getlength('dracintiacolombino');x0=(w*S-L-34*S)/2;d.text((x0,200*S),'dracintiacolombino',(15,18,22),font=f,anchor='lm')
+    cx,cy,R=x0+L+21*S,201*S,13*S;d.polygon([(cx+R*(1 if k%2==0 else .84)*np.cos(k*np.pi/12),cy+R*(1 if k%2==0 else .84)*np.sin(k*np.pi/12)) for k in range(24)],fill=(0,149,246));d.line([(cx-5*S,cy),(cx-1.5*S,cy+4*S),(cx+5.5*S,cy-4*S)],fill=(255,255,255),width=int(2.6*S),joint='curve')
     d.rounded_rectangle([38*S,238*S,(w-38)*S,300*S],14*S,fill=(236,238,241));f=ImageFont.truetype('Mont.ttf',28*S);f.set_variation_by_axes([700]);d.text((w*S/2,269*S),'Seguindo',(15,18,22),font=f,anchor='mm')
     m=Image.new('L',(w*S,h*S));ImageDraw.Draw(m).rounded_rectangle([0,0,w*S-1,h*S-1],30*S,fill=255);return som(cv2.resize(np.array(im)[...,::-1],(w,h),interpolation=3),cv2.resize(np.array(m),(w,h),interpolation=3),op=.4)
 @functools.lru_cache(2)
@@ -82,15 +94,16 @@ def quadro(i,f):
     t=i/30+.001;k=max(j for j in range(8) if CT[j]<=i);u=(i-CT[k])/(CT[k+1]-CT[k]);e=u*u*(3-2*u);z=1.0+.055*(e if k%2==0 else 1-e)
     M=np.float32([[1.5*z,0,470*(1-z)],[0,1.5*z,740*(1-z)]]);im=cv2.warpAffine(f,M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=1).astype(np.float32)
     if t<FIM:
-        a,x,w=max(q for q in TI if q[0]<=t);put(im,tarja(x,w,122,(250,245,174),(246,238,150),84,12,None,22),540,300,1 if a==0 else pop((t-a)/.24),-2)
+        a,x,w=max(q for q in TI if q[0]<=t);v=eo((t-a)/.22) if a else 1;put(im,titulo(x),540,330,.88+.12*v,0,.25+.75*v)
     fa=max(q for q in FA if q[0]<=t) if t>=.1 else (0,-1)
     for l,(x,w,c) in enumerate((('MADAME',360,(110,20,35)),('ECONÔMICA',400,(54,88,58)))):
         put(im,rot(x,w,c),XX[l],YL,1+(.07*np.sin(np.pi*(t-fa[0])/.3) if fa[1]==l and 0<=t-fa[0]<.3 else 0))
     for n,a,b,l in IT:
         if a<=t<b:sobe(im,prod(n,HP),XX[l],YP,(t-a)/.3)
+        if a+.12<=t<b:sobe(im,preco(PR[n]),XX[l],YR,(t-a-.12)/.26)
     for a,l in PF:
-        if t>=a:sobe(im,perfil(),XX[l],YP-10,(t-a)/.3)
-    if t>=AM:put(im,aviao(),XX[1]+165,YP-160,pop((t-AM)/.26))
+        if t>=a:sobe(im,perfil(),XX[l],YP+15,(t-a)/.3)
+    if t>=AM:put(im,aviao(),XX[1]+148,YP-112,pop((t-AM)/.26))
     for (a,w),(b,_) in zip(Wd,Wd[1:]):
         if a-.03<=t<b-.03 and w and not any(c/30<=t and a<c/30-.12 for c in CT[1:-1] if c/30<=t):put(im,leg(w),540,YC)
     return im.clip(0,255).astype(np.uint8)
