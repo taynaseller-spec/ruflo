@@ -49,7 +49,7 @@ def rot(P,d):
 def foto(n):                    # 2x
     f,(x0,y0,x1,y1),tx,_,_=Q[n];m=cv2.imread(f);h,w=m.shape[:2];m=m[int(y0*h):int(y1*h),int(x0*w):int(x1*w)];m=np.uint8(255*(m/255.)**.72) if 'nose' in f else m;S=2;cw,ch=CWd*S,CHt*S;h,w=m.shape[:2];k=max(cw/w,ch/h);m=cv2.resize(m,None,fx=k,fy=k,interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC);y=(m.shape[0]-ch)//2;x=(m.shape[1]-cw)//2;m=m[y:y+ch,x:x+cw].astype(np.float32)
     b=5*S;pw,ph=cw+2*b+520,ch+2*b+260;im=np.full((ph,pw,3),255,np.float32);a=np.zeros((ph,pw),np.float32);a[80:80+ch+2*b,260:260+cw+2*b]=rr(cw+2*b,ch+2*b,34*S);i=rr(cw,ch,30*S)[...,None];R=im[80+b:80+b+ch,260+b:260+b+cw];R[:]=R*(1-i)+m*i
-    ft=ImageFont.truetype('PF.ttf',(50 if len(tx)<20 else 44)*S);tw=int(ft.getlength(tx))+52*S;th=72*S;ty=80+ch+2*b-th+16;tx0=(pw-tw)//2;t=Image.new('L',(pw,ph));ImageDraw.Draw(t).text((pw/2,ty+th*.69),tx,255,font=ft,anchor='ms');t=np.float32(t)[...,None]/255
+    ft=ImageFont.truetype('PF.ttf',(50 if len(tx)<20 else 44)*S);tw=int(ft.getlength(tx))+52*S;th=72*S;ty=80-8;tx0=(pw-tw)//2;t=Image.new('L',(pw,ph));ImageDraw.Draw(t).text((pw/2,ty+th*.69),tx,255,font=ft,anchor='ms');t=np.float32(t)[...,None]/255
     q=np.zeros((ph,pw),np.float32);q[ty:ty+th,tx0:tx0+tw]=1;im*=(1-(cv2.GaussianBlur(q,(0,0),14)*.3*(1-q))[...,None]);im=np.where(q[...,None]>0,np.float32([163,237,245]),im);im=im*(1-t)+14*t;a=np.maximum(a,q);return comp(im,a,cv2.GaussianBlur(a,(0,0),24)*.4)
 def quadro(i,f):
     t=i/30+.001;quiz=i<428
@@ -66,8 +66,8 @@ def quadro(i,f):
                 if g<1:put(im,rot(prod(p,0),d),PX[p],cy-hh*(k-1)/2-6,k/2)
                 put(im,rot(prod(p,1),d),PX[p],cy-hh*(k-1)/2-6,k/2,g)
             else:put(im,prod(p,0),PX[p],cy,ap/2,1-.18*ss((t-any_)/.18) if on else 1)
-        a=t-Q[n][3];k=.90+.10*eo(a/.24)+.025*np.sin(np.pi*min(1,a/.3));o=1 if n==0 else ss(a/.14)
-        put(im,foto(n),CX,CY+30+(0 if n==0 else 46*(1-eo(a/.24))),k*(1+.012*a)/2,o)
+        a=t-Q[n][3]+(.10 if n==0 else .02);u=min(1,a/.46)-1;e=1+2.0*u**3+1.0*u*u     # desliza de baixo para cima, passa um pouco e assenta
+        put(im,foto(n),CX,CY+30+760*(1-e),(1+.010*a)/2,1)
     for a,b in BL:
         if a-.03<=t<b:put(im,txt([w for c,w in WD if c-.03<=t][-1],48),540,1010 if quiz else 1096)
     return im.clip(0,255).astype(np.uint8)
