@@ -41,7 +41,7 @@ def titulo():
         L=int(f.getlength(t));T=Image.new('L',(L+8*S,bh*S));ImageDraw.Draw(T).text((4*S,bh*S*.69),t,255,font=f,anchor='ls');tw=int(L*.96/S);T=cv2.resize(np.array(T),(tw,bh),interpolation=3)/255.;y=40+n*(bh+10);bw=tw+56
         a[y:y+bh,(w-bw)//2:(w-bw)//2+bw]=1;m[y:y+bh,(w-tw)//2:(w-tw)//2+tw]=T
     m=m[...,None];return comp(np.float32([163,237,245])*(1-m)+14*m,a,cv2.GaussianBlur(a,(0,0),9)*.2)
-CW,CH=900,440
+CW,CH=900,410
 def fila(w,h,P,base,q=1,mar=30,gap=13):         # produtos em fila, centrados
     im=np.full((h,w,3),255,np.float32);R=[]
     for k,hh in P:
@@ -74,7 +74,7 @@ def quadro(i,f):
     if cur and any(a-.03<=t<e for a,e in zip([1.26,3.12,5.44,7.26,9.44,10.44,13.18],FI)):
         put(im,txt([w for a,w in WD if a-.03<=t][-1],48),540,1128)
     for n,(nm,a,b,p,_) in enumerate(B):
-        c=b+VO;yc=1376
+        c=b+VO;yc=1437
         if a-.12<=t<b:u=eo((t-a+.12)/.32) if n else eo((t+.2)/.32);put(im,cartao(n),540-1060*(1-u),yc-35)
         elif b<=t<c:           # encolhe e voa para o numero
             u=ss((t-b)/VO);X=540+(XM-540)*eo(u*1.5);Y=yc+(Y0+(p-1)*DY-yc)*u;s=.98*(MW/CW)**u;g=ss((u-.25)/.4)
