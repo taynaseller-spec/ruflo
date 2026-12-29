@@ -4,7 +4,7 @@ S=[(0,3.0,2.26,1),(3.0,7.1,6.62,0),(7.1,11.5,10.84,1),(11.5,14.24,13.80,0),(14.2
 CTA=29.767
 TC=30.70      # card começa a subir antes e já está no lugar quando fala "segue" (31.08)
 ROSTO=[(319,501),(337,495),(332,503),(329,501),(313,485),(337,488),(320,490),(317,482),(319,486)]
-ITENS=[('bolo',.24,1),('bolao',3.62,0),('bombons',7.28,1),('barra',12.18,0),('marmita',14.30,1),('turma',18.38,0),('burger',23.76,1),('combo',26.86,0)]
+ITENS=[('bolo',.17,1),('bolao',3.22,0),('bombons',7.16,1),('barra',12.18,0),('marmita',14.30,1),('turma',18.38,0),('burger',23.76,1),('combo',26.86,0)]
 L="""0.00 um;0.24 pedaço;0.58 de bolo;0.90 quando;1.04 você;1.34 visita;1.86 a sogra?;2.26 é;2.60 saudável
 3.20 esse;3.34 mesmo;3.62 bolo;3.90 batendo;4.36 ponto;4.62 no seu;5.02 trabalho;5.32 de;5.56 segunda;5.88 a sexta?;6.62 aí;6.82 não é
 7.14 um;7.28 bombom;7.68 de;7.94 sobremesa;8.40 depois;8.82 do almoço;9.74 estrategicamente?;10.84 é;11.06 saudável

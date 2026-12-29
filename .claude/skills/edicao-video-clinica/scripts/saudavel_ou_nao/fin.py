@@ -45,7 +45,6 @@ def quadro(i,q):
     if j is not None:
         for ok_,x in((1,780),(0,300)):put(im,sinal(ok_),x,228)      # lado = para onde ele aponta
         for k,(nm,ti,ok_) in enumerate(ITENS):
-            if ok_:ti=-9      # lado SAUDÁVEL fixo desde o início; só o NÃO É aparece na fala
             if t<ti-.04:continue
             e=ease((t-ti+.04+1/30)/.30);m=item(nm)
             if e<1:m=m.copy();m[...,3]*=min(1,e*2)
