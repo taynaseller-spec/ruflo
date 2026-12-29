@@ -10,6 +10,7 @@ FA=[(.1,0),(2.54,1),(5.24,0),(7.76,1),(10.74,0),(13.0,1),(15.86,0),(17.7,1),(19.
 XX=(290,770);YL,YP,YC=1112,1330,1588;YR=1519
 PR=dict(lip='233,99',cer='99,99',vic='244,99',cre='149,99',ski='468,99',pri='68,99',cic='78,99',der='65,99')   # Pague Menos, 29/12/2026
 HP=318
+ALT,XR,YR0=236,545,712;CAB=np.load('cab.npy')
 W="""0.05 a;0.40 madame;0.78 passa;1.10 Lipikar;1.54 no;1.72 corpo;2.50 a;2.70 econômica;3.23 vai de;3.80 CeraVe;4.34 intensiva;5.20 a;5.30 madame;5.64 dorme;6.10 com;6.35 retinol;7.00 da;7.23 Vichy;7.72 a;7.91 econômica;8.48 dorme;8.82 com;9.01 Retinal;9.75 da;10.10 Creamy
 10.70 a;10.84 vitamina;11.20 C da;11.50 madame;11.96 é da;12.18 SkinCeuticals;12.95 a da;13.35 econômica;13.86 é da;14.27 Principia;14.88 pra;15.05 acalmar;15.42 a;15.60 pele;15.84 a;16.13 madame;16.44 quer;16.76 Cicaplast;17.62 e a;17.98 econômica;18.33 resolve;18.64 com;18.83 Dermovance;19.32 Calm
 19.90 a;20.01 madame;20.34 já me;20.71 segue;21.20 e a;21.49 econômica;21.90 também;22.58 e;22.70 ainda;22.99 com as;23.48 amigas"""
@@ -91,8 +92,9 @@ def sobe(im,P,x,y,u):      # entra de baixo com um leve pulo
     if u>=1:return put(im,P,x,y)
     v=eo(u);put(im,P,x,y+70*(1-v),float(np.interp(u,[0,.55,.8,1],[.55,1.07,.985,1])),0,min(1,u*3))
 def quadro(i,f):
-    t=i/30+.001;k=max(j for j in range(8) if CT[j]<=i);u=(i-CT[k])/(CT[k+1]-CT[k]);e=u*u*(3-2*u);z=1.0+.055*(e if k%2==0 else 1-e)
-    M=np.float32([[1.5*z,0,470*(1-z)],[0,1.5*z,740*(1-z)]]);im=cv2.warpAffine(f,M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=1).astype(np.float32)
+    t=i/30+.001;k=max(j for j in range(8) if CT[j]<=i);u=(i-CT[k])/(CT[k+1]-CT[k]);H,y0,y1,x0,x1=CAB[k]   # todos os takes com a cabeca do mesmo tamanho e no mesmo lugar (ro.py mede)
+    z=ALT/H;y=y0+(y1-y0)*u;x=x0+(x1-x0)*u;tx=min(0,max(1080-720*z,XR-z*x));ty=min(0,max(1920-1280*z,YR0-z*y))
+    im=cv2.warpAffine(f,np.float32([[z,0,tx],[0,z,ty]]),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=1).astype(np.float32)
     if t<FIM:
         a,x,w=max(q for q in TI if q[0]<=t);v=eo((t-a)/.22) if a else 1;put(im,titulo(x),540,330,.88+.12*v,0,.25+.75*v)
     fa=max(q for q in FA if q[0]<=t) if t>=.1 else (0,-1)
