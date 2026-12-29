@@ -3,7 +3,7 @@ import sys,subprocess,functools,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);W,H,N=1080,1920,534
 CT=[0,60,117,180,236,309,534];RO=[(592,699,282),(594,720,281),(560,711,281),(559,713,286),(568,694,286),(463,671,320)]   # rosto por take: x, y, tamanho
-LG,XR,YR=380,422,742;TR=np.load('tr.npy')       # todos os takes com o rosto deste tamanho e neste lugar
+LG,XR,YR=406,376,762;TR=np.load('tr.npy')       # todos os takes com o rosto deste tamanho e neste lugar
 TIT=('Especialista ranqueia','(marcas de skincare)')
 # marca, nome falado, lugar falado, lugar, produtos (arquivo, altura no cartao)
 B=[('La Roche-Posay',.0,1.26,2,(('lrp1',262),('lip',322),('cic',280),('lrp2',290),('lrp4',240),('lrp3',262))),
@@ -12,7 +12,7 @@ B=[('La Roche-Posay',.0,1.26,2,(('lrp1',262),('lip',322),('cic',280),('lrp2',290
 ('Neutrogena',6.10,7.26,5,(('neu5',322),('neu6',310),('neu8',300),('neu1',250),('neu2',250),('neu7',240),('neu4',124))),
 ('Eucerin',8.06,9.44,1,(('euc1',322),('euc7',322),('euc2',312),('euc8',262),('euc3',250),('euc6',262),('euc4',220),('euc5',136)))]
 VO=.42                     # duracao do voo
-XN,XM,Y0,DY=640,828,488,136;MW,MH=284,124
+XN,XM,Y0,DY=592,775,488,136;MW,MH=284,124
 W_="""1.26 segundo;1.50 lugar;3.12 quarto;3.58 lugar;5.44 terceiro;5.70 lugar;7.26 quinto;7.50 lugar;9.44 primeiríssimo;9.92 lugar;10.44 e já;10.70 me;10.96 segue;11.36 para;11.84 mais;12.06 rankings;12.44 sinceros;13.18 e;13.96 já;14.18 compartilha;14.62 com;14.76 aquela;14.94 pessoa;15.40 que;15.68 fica;15.90 perdidinha;16.62 na;16.86 farmácia"""
 WD=[(float(p.split(' ',1)[0]),p.split(' ',1)[1]) for p in W_.split(';')];FI=[1.95,3.88,6.0,7.85,10.3,13.0,17.5]
 eo=lambda u:1-(1-min(1,max(0,u)))**3;ss=lambda u:(lambda u:u*u*(3-2*u))(min(1,max(0,u)))
