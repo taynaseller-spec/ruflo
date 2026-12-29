@@ -38,22 +38,18 @@ def ease(u):u=min(max(u,0),1);return u*u*(3-2*u)
 YS=[418,628,838,1048]
 def quadro(i,q):
     t=i/30;j=next((k for k,c in enumerate(S) if c[0]-1e-3<=t<c[1]-1e-3),None);c=next(k for k in range(9) if CUT[k]<=i<CUT[k+1]);fx,fy=ROSTO[c]
-    if j is None:z=1+.07*ease((t-CTA)/1.6)
-    else:a,b,r,ok=S[j];z=1+.03*(t-a)/(b-a)+.045*ease((t-r+.05)/.22)
+    if j is None:z=1.10-.10*min(1,(t-CTA)/(N/30-CTA))
+    else:a,b,r,ok=S[j];z=1.10-.10*(t-a)/(b-a)      # só zoom out
     s=1.70*z;tx=min(0,540-s*fx);ty=max(1920-1280*s,min(0,790-s*fy))
     im=cv2.warpAffine(q,np.float32([[s,0,tx],[0,s,ty]]),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);im=cv2.addWeighted(im,1.35,cv2.GaussianBlur(im,(0,0),1.7),-.35,0).astype(np.float32)
     if j is not None:
-        for ok_,x in((1,300),(0,780)):
-            e=0
-            if ok==ok_ and t>=r-.04:e=min(1,(t-r+.04)/.12)*(1 if t<b-.2 else max(0,(b-t)/.2))
-            brilho(im,x,236,ok_,e);put(im,sinal(ok_),x,236,1+.09*e+.05*e*np.sin((t-r)*14)*np.exp(-(t-r)*4))
-        put(im,leg('ou'),540,234,.86)
+        for ok_,x in((1,780),(0,300)):put(im,sinal(ok_),x,236)      # lado = para onde ele aponta
         for k,(nm,ti,ok_) in enumerate(ITENS):
-            if t<ti-.10:continue
-            u=(t-ti+.10)/.55;e=mola(u);x0=222 if ok_ else 858;x=x0+(1-e)*(-330 if ok_ else 330);k2=.5*(.8+.2*e)
-            if k==j and t>=r:k2*=1+.10*np.sin(min(1,(t-r)/.35)*np.pi)
-            put(im,item(nm),x,YS[k//2],k2,(1-e)*(-12 if ok_ else 12))
-    if t>=TC:put(im,perfil(),540,1450+(1-mola((t-TC)/.62))*760)
+            if t<ti-.04:continue
+            e=ease((t-ti+.04+1/30)/.30);m=item(nm)
+            if e<1:m=m.copy();m[...,3]*=min(1,e*2)
+            put(im,m,858 if ok_ else 222,YS[k//2],.5*(1.30-.30*e))      # entra em zoom out
+    if t>=TC:put(im,perfil(),540,1450+(1-ease((t-TC)/.45))*760)
     k=max((n for n,(a_,_) in enumerate(W) if a_-.04<=t),default=None)
     if k is not None:
         a_=W[k][0];f=W[k+1][0]-.04 if k+1<len(W) else N/30;ini=(S[j][0] if j is not None else CTA)-.06
