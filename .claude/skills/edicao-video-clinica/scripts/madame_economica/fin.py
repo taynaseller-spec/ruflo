@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);N=739;CT=[0,152,230,316,387,445,528,593,739]
 TI=[(0,'Hidratante corporal',880),(5.067,'Anti-idade',560),(10.533,'Antioxidante',660),(14.833,'Hidratante reparador',930)];FIM=19.767
 # produto, entra, sai, lado (0 madame / 1 economica)
-IT=[('lip',1.02,5.067,0),('cer',3.72,5.067,1),('vic',6.28,10.533,0),('cre',8.92,10.533,1),('ski',11.46,14.833,0),('pri',13.30,14.833,1),('cic',16.66,FIM,0),('der',17.92,FIM,1)]
+IT=[('lip',1.02,5.067,0),('cer',3.72,5.067,1),('vic',6.28,10.533,0),('cre',8.92,10.533,1),('ski',11.46,14.833,0),('pri',13.30,14.833,1),('cic',16.66,FIM,0),('der',18.80,FIM,1)]
 PF=[(20.30,0),(21.36,1)];AM=22.62      # card do perfil de cada uma; aviaozinho de compartilhar
 FA=[(.1,0),(2.54,1),(5.24,0),(7.76,1),(10.74,0),(13.0,1),(15.86,0),(17.7,1),(19.94,0),(21.3,1)]   # de quem ela esta falando
 XX=(290,770);YL,YP,YC=1112,1330,1588;YR=1519
