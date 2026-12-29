@@ -3,16 +3,16 @@ import sys,subprocess,functools,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);W,H,N=1080,1920,534
 CT=[0,60,117,180,236,309,534];RO=[(592,699,282),(594,720,281),(560,711,281),(559,713,286),(568,694,286),(463,671,320)]   # rosto por take: x, y, tamanho
-LG,XR,YR=318,502,700       # todos os takes com o rosto deste tamanho e neste lugar
+LG,XR,YR=380,422,742;TR=np.load('tr.npy')       # todos os takes com o rosto deste tamanho e neste lugar
 TIT=('Especialista ranqueia','(marcas de skincare)')
 # marca, nome falado, lugar falado, lugar, produtos (arquivo, altura no cartao)
-B=[('La Roche-Posay',.0,1.26,2,(('lrp1',262),('lip',322),('cic',290))),
-('CeraVe',2.14,3.12,4,(('cer1',186),('cer2',322),('cer3',322),('cer4',262))),
-('Cetaphil',4.0,5.44,3,(('cet1',316),('cet2',290),('cet3',200))),
-('Neutrogena',6.10,7.26,5,(('neu1',262),('neu2',262),('neu4',130),('neu5',322))),
-('Eucerin',8.06,9.44,1,(('euc1',322),('euc2',312),('euc3',250),('euc4',220),('euc6',262),('euc5',140)))]
+B=[('La Roche-Posay',.0,1.26,2,(('lrp1',262),('lip',322),('cic',280),('lrp2',290),('lrp4',240),('lrp3',262))),
+('CeraVe',2.14,3.12,4,(('cer1',180),('cer2',322),('cer5',322),('cer3',322),('cer7',280),('cer4',262),('cer6',240))),
+('Cetaphil',4.0,5.44,3,(('cet1',310),('cet4',322),('cet3',186),('cet2',280),('cet5',270),('cet7',262),('cet6',130))),
+('Neutrogena',6.10,7.26,5,(('neu5',322),('neu6',310),('neu8',300),('neu1',250),('neu2',250),('neu7',240),('neu4',124))),
+('Eucerin',8.06,9.44,1,(('euc1',322),('euc7',322),('euc2',312),('euc8',262),('euc3',250),('euc6',262),('euc4',220),('euc5',136)))]
 VO=.42                     # duracao do voo
-XN,XM,Y0,DY=712,859,486,134;MW,MH=222,122
+XN,XM,Y0,DY=640,828,488,136;MW,MH=284,124
 W_="""1.26 segundo;1.50 lugar;3.12 quarto;3.58 lugar;5.44 terceiro;5.70 lugar;7.26 quinto;7.50 lugar;9.44 primeiríssimo;9.92 lugar;10.44 e já;10.70 me;10.96 segue;11.36 para;11.84 mais;12.06 rankings;12.44 sinceros;13.18 e;13.96 já;14.18 compartilha;14.62 com;14.76 aquela;14.94 pessoa;15.40 que;15.68 fica;15.90 perdidinha;16.62 na;16.86 farmácia"""
 WD=[(float(p.split(' ',1)[0]),p.split(' ',1)[1]) for p in W_.split(';')];FI=[1.95,3.88,6.0,7.85,10.3,13.0,17.5]
 eo=lambda u:1-(1-min(1,max(0,u)))**3;ss=lambda u:(lambda u:u*u*(3-2*u))(min(1,max(0,u)))
@@ -41,13 +41,14 @@ def titulo():
         L=int(f.getlength(t));T=Image.new('L',(L+8*S,bh*S));ImageDraw.Draw(T).text((4*S,bh*S*.69),t,255,font=f,anchor='ls');tw=int(L*.96/S);T=cv2.resize(np.array(T),(tw,bh),interpolation=3)/255.;y=40+n*(bh+10);bw=tw+56
         a[y:y+bh,(w-bw)//2:(w-bw)//2+bw]=1;m[y:y+bh,(w-tw)//2:(w-tw)//2+tw]=T
     m=m[...,None];return comp(np.float32([163,237,245])*(1-m)+14*m,a,cv2.GaussianBlur(a,(0,0),9)*.2)
-CW,CH=880,440
-def fila(w,h,P,base,q=1,mar=44,gap=26):         # produtos em fila, centrados
+CW,CH=900,440
+def fila(w,h,P,base,q=1,mar=30,gap=13):         # produtos em fila, centrados
     im=np.full((h,w,3),255,np.float32);R=[]
     for k,hh in P:
         p=cv2.imread(f'ic/{k}.png',-1).astype(np.float32);p[...,:3]*=p[...,3:]/255;R.append((p,hh*q))
     ws=[p.shape[1]*hh/p.shape[0] for p,hh in R];g=gap*q;z=min(1,(w-2*mar*q-g*(len(R)-1))/sum(ws));x=(w-sum(ws)*z-g*(len(R)-1))/2
     if z==1 and len(R)>1:g=min(g*2.4,(w-2*mar*q-sum(ws))/(len(R)-1));x=(w-sum(ws)-g*(len(R)-1))/2
+    base-=(322*q-max(hh for _,hh in R)*z)*.42       # produtos menores: sobe para centralizar
     for (p,hh),v in zip(R,ws):
         e=hh*z/p.shape[0];r=cv2.resize(p,(max(1,round(p.shape[1]*e)),max(1,round(p.shape[0]*e))),interpolation=cv2.INTER_AREA);X,Y=int(round(x)),int(round(base-r.shape[0]));al=r[...,3:]/255;U=im[Y:Y+r.shape[0],X:X+r.shape[1]];U[:]=U*(1-al)+r[...,:3];x+=v*z+g
     return im
@@ -59,9 +60,9 @@ def cartao(n):
 @functools.lru_cache(8)
 def mini(n):                    # 3x, para voar sem perder nitidez
     S=3;w,h=(MW+40)*S,(MH+40)*S;a=np.zeros((h,w),np.float32);a[20*S:(20+MH)*S,20*S:(20+MW)*S]=rr(MW*S,MH*S,16*S);im=np.full((h,w,3),255,np.float32);P=B[n][4];k=(MH-20)*S/322
-    im[20*S:(20+MH)*S,20*S:(20+MW)*S]=fila(MW*S,MH*S,P,(MH-10)*S,k,mar=22,gap=11);return comp(im,a,cv2.GaussianBlur(a,(0,0),7*S)*.4)
+    im[20*S:(20+MH)*S,20*S:(20+MW)*S]=fila(MW*S,MH*S,P,(MH-10)*S,k,mar=18,gap=6);return comp(im,a,cv2.GaussianBlur(a,(0,0),7*S)*.4)
 def quadro(i,f):
-    t=i/30+.001;k=max(j for j in range(6) if CT[j]<=i);x,y,l=RO[k];z=max(1.,LG/l);tx=min(0,max(W-W*z,XR-z*x));ty=min(0,max(H-H*z,YR-z*y))
+    t=i/30+.001;k=max(j for j in range(6) if CT[j]<=i);x,y,l=RO[k];x,y=TR[min(i-309,len(TR)-1)] if k==5 else (x,y);z=max(1.,LG/l);tx=min(0,max(W-W*z,XR-z*x));ty=min(0,max(H-H*z,YR-z*y))
     im=cv2.warpAffine(f,np.float32([[z,0,tx],[0,z,ty]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=1).astype(np.float32)
     J=[0.88,1.3,1.11,.88,.95,1];u=i/2.2;kj=float(np.interp(u,range(6),J));fila_n=[]
     put(im,titulo(),540,285,min(kj,1.06))
