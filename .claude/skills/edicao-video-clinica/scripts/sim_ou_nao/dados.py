@@ -1,6 +1,6 @@
 # (início da pergunta, resposta, fim, sim?)
-C=[(0, 2.86, 4.833, 1), (4.833, 6.13, 8.067, 1), (8.067, 9.39, 11.4, 0), (11.4, 12.65, 14.75, 0), (14.75, 16.72, 21.3, 1), (21.3, 22.83, 25.833, 0), (25.833, 27.42, 29.667, 1), (29.667, 31.38, 32.467, 1), (32.467, 34.66, 39.6, 0), (39.6, 41.52, 43.9, 1), (43.9, 44.73, 46.867, 0), (46.867, 48.25, 51.833, 1), (51.833, 53.8, 59.467, 0), (59.467, 61.34, 62.8, 0), (62.8, 64.45, 68.333, 1), (68.333, 70.58, 73.467, 1), (73.467, 75.42, 77.067, 0)]
-CTA=77.067;N=2442
+C=[(0, 2.86, 4.833, 1), (4.833, 6.13, 8.067, 1), (8.067, 9.39, 11.4, 0), (11.4, 12.65, 14.75, 0), (14.75, 16.72, 21.3, 1), (21.3, 22.83, 25.833, 0), (25.833, 27.42, 29.667, 1), (29.667, 31.38, 32.467, 1), (32.467, 34.66, 39.6, 0), (39.6, 41.52, 43.9, 1), (43.9, 44.73, 46.867, 0), (46.867, 48.25, 51.833, 1), (51.833, 53.8, 59.467, 0), (59.467, 61.34, 62.8, 0), (62.8, 64.45, 68.333, 1), (68.333, 70.7, 73.667, 1), (73.667, 75.62, 77.267, 0)]
+CTA=77.267;N=2448
 L="""0.06 pra;.48 secar;1.10 tem que;1.48 gastar;1.82 mais;2.02 do que;2.32 come?
 2.90 sim;3.84 sem;4.02 isso;4.38 não;4.62 sai
 4.96 anotar;5.30 caloria;5.68 ajuda?;6.17 sim;6.80 mas dá;7.08 pra;7.20 viver;7.46 sem;7.68 também
@@ -17,7 +17,7 @@ L="""0.06 pra;.48 secar;1.10 tem que;1.48 gastar;1.82 mais;2.02 do que;2.32 come
 51.85 dá pra;52.17 queimar;52.47 gordura;52.95 só da;53.33 barriga?;53.84 não;54.69 o corpo;54.95 não;55.27 deixa;55.57 você;55.93 escolher;56.43 onde;56.71 você;56.97 vai;57.11 perder;57.33 gordura;57.95 perde;58.11 gordura;58.47 do;58.71 corpo;59.09 todo
 59.59 suar;59.93 muito;60.25 queima;60.61 mais;60.77 gordura?;61.38 não;62.00 suor;62.29 é;62.47 água
 62.98 dormir;63.30 mal;63.48 atrapalha?;64.49 sim;65.10 o nível;65.50 de;65.64 ansiedade;66.30 fica;66.54 absurdo;67.28 e a;67.64 fome;67.84 aperta
-68.36 uma;68.52 refeição;69.02 fora;69.32 do;69.54 plano;69.74 estraga;70.25 a;70.37 semana?;70.95 pode;71.33 zerar;71.75 o que;71.93 você;72.19 fez;72.45 nos;72.61 dias;72.86 anteriores
-73.60 exercício;74.17 é o;74.33 que;74.47 mais;74.76 pesa;75.00 pra;75.15 secar?;75.46 não;76.00 a;76.19 comida;76.45 pesa;76.82 mais
-77.14 e onde;77.37 aprendo;77.73 mais;77.97 dicas;78.27 como;78.53 essa?;78.70 pra mais;78.97 dicas;79.24 como;79.45 essa;79.63 é só;79.81 seguir;80.07 o nutri;80.32 Oswaldo;80.68 Carius"""
+68.28 e o;68.46 fim;68.64 de;68.72 semana;69.16 inteiro;69.42 no;69.56 exagero;70.14 estraga?;70.76 sim;71.16 pode;71.54 zerar;71.96 o que;72.14 você;72.40 fez;72.66 nos;72.82 dias;73.07 anteriores
+73.81 exercício;74.38 é o;74.54 que;74.68 mais;74.97 pesa;75.21 pra;75.36 secar?;75.67 não;76.21 a;76.40 comida;76.66 pesa;77.03 mais
+77.35 e onde;77.58 aprendo;77.94 mais;78.18 dicas;78.48 como;78.74 essa?;78.91 pra mais;79.18 dicas;79.45 como;79.66 essa;79.84 é só;80.02 seguir;80.28 o nutri;80.53 Oswaldo;80.89 Carius"""
 W=[(float(q.split(' ',1)[0]),q.split(' ',1)[1]) for l in L.split('\n') for q in l.strip().split(';')]

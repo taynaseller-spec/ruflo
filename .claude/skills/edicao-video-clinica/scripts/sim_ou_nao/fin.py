@@ -44,7 +44,7 @@ def placa(ok):      # plaquinha redonda com cabo: verde com check / vermelha com
     cab=bg(ca)*(1.18-.36*np.abs(X-D/2-0)[...,None]/25).clip(.7,1.2);sd=np.clip(1-(Y-D+12)/34,0,1)[...,None]*.45*(Y>D-14)[...,None];cab=cab*(1-sd)
     rgb=cab*(1-m)+cor*m;s=np.roll(cv2.GaussianBlur(w[...,0],(0,0),3),3,0)[...,None]*.3*m;rgb=rgb*(1-s);rgb=rgb*(1-w)+255*w
     return som(rgb.clip(0,255),(np.maximum(m,k)[...,0]*255),op=.42,sg=11,dy=8)
-TC=78.72      # instante em que aponta para baixo: card do perfil sobe
+TC=78.92      # instante em que aponta para baixo: card do perfil sobe
 @functools.lru_cache(1)
 def perfil(L=800):
     m=cv2.imread('card.jpg')[148:791];h=int(m.shape[0]*L/m.shape[1]);m=cv2.resize(m,(L,h),interpolation=3);a=Image.new('L',(L*4,h*4));ImageDraw.Draw(a).rounded_rectangle([0,0,L*4-1,h*4-1],38*4,fill=255);return som(m,np.array(a.resize((L,h),1)),op=.45,sg=16,dy=10,P=60)
