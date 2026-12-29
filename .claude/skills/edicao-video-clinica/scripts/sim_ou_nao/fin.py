@@ -44,6 +44,10 @@ def placa(ok):      # plaquinha redonda com cabo: verde com check / vermelha com
     cab=bg(ca)*(1.18-.36*np.abs(X-D/2-0)[...,None]/25).clip(.7,1.2);sd=np.clip(1-(Y-D+12)/34,0,1)[...,None]*.45*(Y>D-14)[...,None];cab=cab*(1-sd)
     rgb=cab*(1-m)+cor*m;s=np.roll(cv2.GaussianBlur(w[...,0],(0,0),3),3,0)[...,None]*.3*m;rgb=rgb*(1-s);rgb=rgb*(1-w)+255*w
     return som(rgb.clip(0,255),(np.maximum(m,k)[...,0]*255),op=.42,sg=11,dy=8)
+TC=78.72      # instante em que aponta para baixo: card do perfil sobe
+@functools.lru_cache(1)
+def perfil(L=800):
+    m=cv2.imread('card.jpg')[148:791];h=int(m.shape[0]*L/m.shape[1]);m=cv2.resize(m,(L,h),interpolation=3);a=Image.new('L',(L*4,h*4));ImageDraw.Draw(a).rounded_rectangle([0,0,L*4-1,h*4-1],38*4,fill=255);return som(m,np.array(a.resize((L,h),1)),op=.45,sg=16,dy=10,P=60)
 def mola(u):return 1-np.exp(-6.2*u)*np.cos(9.2*u)
 T0=338
 def quadro(i,q):
@@ -61,6 +65,7 @@ def quadro(i,q):
             if t>b-.2:e=1-((t-b+.2)/.2)**2
             rot=sg*(6+26*(1-min(e,1.2)))+2.2*np.sin(u*5.5)*np.exp(-u*.5);pl=placa(ok);h,w=pl.shape[:2]
             put(im,pl,x,1275+(1-e)*760,1,rot,(w/2,h-45))
+    if t>=TC:put(im,perfil(),540,1425+(1-mola((t-TC)/.62))*760)
     k=max((n for n,(a,_) in enumerate(W) if a-.04<=t),default=None)
     if k is not None:
         a=W[k][0];f=W[k+1][0] if k+1<len(W) else N/30;lim=(C[j][2] if j is not None else 99);ini=(C[j][0] if j is not None else CTA)-.05
