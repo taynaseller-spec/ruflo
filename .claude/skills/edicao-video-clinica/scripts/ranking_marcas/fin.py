@@ -74,10 +74,10 @@ def quadro(i,f):
     if cur and any(a-.03<=t<e for a,e in zip([1.26,3.12,5.44,7.26,9.44,10.44,13.18],FI)):
         put(im,txt([w for a,w in WD if a-.03<=t][-1],48),540,1128)
     for n,(nm,a,b,p,_) in enumerate(B):
-        c=b+VO;yc=1437
-        if a-.12<=t<b:u=eo((t-a+.12)/.32) if n else eo((t+.2)/.32);put(im,cartao(n),540-1060*(1-u),yc-35)
+        c=b+VO;K=.85;yc=1412
+        if a-.12<=t<b:u=eo((t-a+.12)/.32) if n else eo((t+.2)/.32);put(im,cartao(n),540-1060*(1-u),yc-35*K,K)
         elif b<=t<c:           # encolhe e voa para o numero
-            u=ss((t-b)/VO);X=540+(XM-540)*eo(u*1.5);Y=yc+(Y0+(p-1)*DY-yc)*u;s=.98*(MW/CW)**u;g=ss((u-.25)/.4)
+            u=ss((t-b)/VO);X=540+(XM-540)*eo(u*1.5);Y=yc+(Y0+(p-1)*DY-yc)*u;s=K*(MW/CW/K)**u;g=ss((u-.25)/.4)
             if g<1:put(im,cartao(n),X,Y-35*s,s,1)
             if g>0:put(im,mini(n),X,Y,s*CW/(MW*3),g)
     return im.clip(0,255).astype(np.uint8)
