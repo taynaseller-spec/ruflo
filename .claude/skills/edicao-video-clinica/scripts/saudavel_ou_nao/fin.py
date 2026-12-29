@@ -17,8 +17,8 @@ def leg(t):
     return np.dstack([np.repeat(a[...,None]*255/np.maximum(A,1e-4)[...,None],3,2),A*255]).astype(np.float32)
 @functools.lru_cache(4)
 def sinal(ok):
-    S=3;w,h=372,118;c1,c2=((24,168,60),(12,128,42)) if ok else ((232,44,44),(186,18,26));tx='SAUDÁVEL' if ok else 'NÃO É?'
-    a=Image.new('L',(w*S,h*S));ImageDraw.Draw(a).rounded_rectangle([0,0,w*S-1,h*S-1],30*S,fill=255);t=Image.new('L',a.size);ImageDraw.Draw(t).text((w*S/2,h*S/2),tx,255,font=F(54*S),anchor='mm')
+    S=3;w,h=372,136;c1,c2=((24,168,60),(12,128,42)) if ok else ((232,44,44),(186,18,26));tx=['É SAUDÁVEL'] if ok else ['NÃO É','SAUDÁVEL']
+    a=Image.new('L',(w*S,h*S));ImageDraw.Draw(a).rounded_rectangle([0,0,w*S-1,h*S-1],30*S,fill=255);t=Image.new('L',a.size);[ImageDraw.Draw(t).text((w*S/2,(h/2+(n_-(len(tx)-1)/2)*50)*S),l_,255,font=F(46*S),anchor='mm') for n_,l_ in enumerate(tx)]
     r=lambda q:np.float32(q.resize((w,h),1));g=(np.mgrid[0:h,0:w][0]/h)[...,None];bg=np.array(c1[::-1],np.float32)*(1-g)+np.array(c2[::-1],np.float32)*g;t=r(t)[...,None]/255
     return som(bg*(1-t)+255*t,r(a),op=.38,sg=12,dy=7)
 def brilho(im,cx,cy,ok,f):
@@ -43,8 +43,9 @@ def quadro(i,q):
     s=1.60*z;tx=min(0,540-s*fx);ty=max(1920-1280*s,min(0,790-s*fy))
     im=cv2.warpAffine(q,np.float32([[s,0,tx],[0,s,ty]]),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);im=cv2.addWeighted(im,1.35,cv2.GaussianBlur(im,(0,0),1.7),-.35,0).astype(np.float32)
     if j is not None:
-        for ok_,x in((1,780),(0,300)):put(im,sinal(ok_),x,236)      # lado = para onde ele aponta
+        for ok_,x in((1,780),(0,300)):put(im,sinal(ok_),x,228)      # lado = para onde ele aponta
         for k,(nm,ti,ok_) in enumerate(ITENS):
+            if ok_:ti=-9      # lado SAUDÁVEL fixo desde o início; só o NÃO É aparece na fala
             if t<ti-.04:continue
             e=ease((t-ti+.04+1/30)/.30);m=item(nm)
             if e<1:m=m.copy();m[...,3]*=min(1,e*2)
