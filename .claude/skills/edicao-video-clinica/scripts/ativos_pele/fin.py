@@ -9,7 +9,7 @@ PR=[('ord',340),('euc',350),('anu',318),('cer',340)];PX=[190,424,662,884];PB=500
 # foto, recorte (x0,y0,x1,y1 em fracao), texto, entra, [(produto, hora em que fica verde)]
 Q=[('wb/20',(.12,0,1,1),'Bolinhas no braço',0,[(0,1.68),(1,2.70)]),('wb/43',(.1,0,.9,1),'Pelo encravado',94/30,[(0,4.42)]),('w2/18',(.08,.05,.72,.85),'Pé rachado e escurecido',156/30,[(1,7.26)]),
 ('wb/69',(.03,0,.93,1),'Marcas de espinha',229/30,[(2,9.02)]),('nose.jpg',(0,.37,1,.97),'Cravos',297/30,[(3,10.92)]),('w2/86',(0,.38,1,1),'Vermelhidão',363/30,[(2,13.22)])]
-FQ=428/30;CX,CY,CWd,CHt=540,1448,500,300   # fim do quiz; cartao da foto
+FQ=428/30;CX,CY,CWd,CHt=540,1470,640,370   # fim do quiz; cartao da foto
 W_="""1.68 ácido;1.92 glicólico;2.62 e;2.78 ureia;4.46 ácido;4.60 glicólico;7.30 ureia;9.06 ácido;9.28 azelaico;10.96 ácido;11.26 salicílico;13.26 ácido;13.58 azelaico;14.42 e;14.60 onde;14.74 eu;14.92 aprendo;15.18 mais;15.36 sobre;15.64 isso?;16.18 aqui;16.36 no;16.52 meu;16.68 perfil;17.08 já;17.24 me;17.46 segue;17.70 e;18.06 compartilha;18.76 com;18.92 quem;19.10 vive;19.32 comprando;19.80 o;20.10 ativo;20.48 errado"""
 WD=[(float(p.split(' ',1)[0]),p.split(' ',1)[1]) for p in W_.split(';')];BL=[(1.68,3.13),(4.46,5.2),(7.3,7.63),(9.06,9.9),(10.96,12.1),(13.26,14.27),(14.42,16.06),(16.18,17.02),(17.08,21.15)]
 eo=lambda u:1-(1-min(1,max(0,u)))**3;ss=lambda u:(lambda u:u*u*(3-2*u))(min(1,max(0,u)))
@@ -49,7 +49,7 @@ def rot(P,d):
 def foto(n):                    # 2x
     f,(x0,y0,x1,y1),tx,_,_=Q[n];m=cv2.imread(f);h,w=m.shape[:2];m=m[int(y0*h):int(y1*h),int(x0*w):int(x1*w)];m=np.uint8(255*(m/255.)**.72) if 'nose' in f else m;S=2;cw,ch=CWd*S,CHt*S;h,w=m.shape[:2];k=max(cw/w,ch/h);m=cv2.resize(m,None,fx=k,fy=k,interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC);y=(m.shape[0]-ch)//2;x=(m.shape[1]-cw)//2;m=m[y:y+ch,x:x+cw].astype(np.float32)
     b=5*S;pw,ph=cw+2*b+520,ch+2*b+260;im=np.full((ph,pw,3),255,np.float32);a=np.zeros((ph,pw),np.float32);a[80:80+ch+2*b,260:260+cw+2*b]=rr(cw+2*b,ch+2*b,34*S);i=rr(cw,ch,30*S)[...,None];R=im[80+b:80+b+ch,260+b:260+b+cw];R[:]=R*(1-i)+m*i
-    ft=ImageFont.truetype('PF.ttf',(50 if len(tx)<20 else 44)*S);tw=int(ft.getlength(tx))+52*S;th=72*S;ty=80+ch+2*b-th//2-6;tx0=(pw-tw)//2;t=Image.new('L',(pw,ph));ImageDraw.Draw(t).text((pw/2,ty+th*.69),tx,255,font=ft,anchor='ms');t=np.float32(t)[...,None]/255
+    ft=ImageFont.truetype('PF.ttf',(50 if len(tx)<20 else 44)*S);tw=int(ft.getlength(tx))+52*S;th=72*S;ty=80+ch+2*b-th+16;tx0=(pw-tw)//2;t=Image.new('L',(pw,ph));ImageDraw.Draw(t).text((pw/2,ty+th*.69),tx,255,font=ft,anchor='ms');t=np.float32(t)[...,None]/255
     q=np.zeros((ph,pw),np.float32);q[ty:ty+th,tx0:tx0+tw]=1;im*=(1-(cv2.GaussianBlur(q,(0,0),14)*.3*(1-q))[...,None]);im=np.where(q[...,None]>0,np.float32([163,237,245]),im);im=im*(1-t)+14*t;a=np.maximum(a,q);return comp(im,a,cv2.GaussianBlur(a,(0,0),24)*.4)
 def quadro(i,f):
     t=i/30+.001;quiz=i<428
