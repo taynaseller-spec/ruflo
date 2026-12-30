@@ -28,8 +28,15 @@ def titulo(t):
 def item(n,w,h):
     m=cv2.imread(f'ic/{n}.png',-1).astype(np.float32);k=1.35*min(w/m.shape[1],h/m.shape[0]);m[...,:3]*=m[...,3:]/255;m=cv2.resize(m,None,fx=k,fy=k,interpolation=3 if k<1 else 2).clip(0,255);P=60
     m=cv2.copyMakeBorder(m,P,P,P,P,0);a=m[...,3]/255;s=np.roll(cv2.GaussianBlur(a,(0,0),15),12,0)*.45;m[...,3]=(a+s*(1-a))*255;return m
+@functools.lru_cache(None)
+def perfil(L=800):   # card do perfil (print enviado, sem a barra de cima)
+    m=cv2.imread('src/card.jpg');q=m.shape[1]/1320;m=cv2.copyMakeBorder(m[int(112*q):],0,int(26*q),0,0,cv2.BORDER_CONSTANT,value=(255,255,255));h=int(m.shape[0]*L/m.shape[1]);m=cv2.resize(m,(L,h),interpolation=3).astype(np.float32)
+    a=Image.new('L',(L*4,h*4));ImageDraw.Draw(a).rounded_rectangle([0,0,L*4-1,h*4-1],38*4,fill=255);a=np.float32(a.resize((L,h),1))/255;P=60
+    m=cv2.copyMakeBorder(np.dstack([m*a[...,None],a*255]),P,P,P,P,0);a=m[...,3]/255;s=np.roll(cv2.GaussianBlur(a,(0,0),16),10,0)*.45;m[...,3]=(a+s*(1-a))*255;return m
+TC=12.78   # card ja no lugar quando ele fala "seguir" (13.22)
 def put(im,P,x,y,s=1,o=1):
     h,w=P.shape[:2];X,Y=int(np.ceil(w*s/2))+2,int(np.ceil(h*s/2))+2;x0,y0,x1,y1=max(0,int(x)-X),max(0,int(y)-Y),min(1080,int(x)+X),min(1920,int(y)+Y)
+    if x1<=x0 or y1<=y0:return
     q=cv2.warpAffine(P,np.float32([[s,0,x-x0-w*s/2],[0,s,y-y0-h*s/2]]),(x1-x0,y1-y0),flags=1)*o;D=im[y0:y1,x0:x1];D[:]=D*(1-q[...,3:]/255)+q[...,:3]
 def ease(u):u=min(max(u,0),1);return u*u*(3-2*u)
 def quadro(i,q):
@@ -39,10 +46,11 @@ def quadro(i,q):
     if c<6:
         for n,w,h,y in R[c][1]:put(im,item(n,w,h),XC,y,1/1.35)     # fotos fixas desde o corte
         put(im,titulo(R[c][0]),540,250)     # o braco passa ATRAS das fotos (sem recorte)
+    if t>=TC:put(im,perfil(),540,1460+(1-ease((t-TC)/.36))*760)
     k=max((n for n,(a,_) in enumerate(W) if a-.04<=t),default=None)
     if k is not None:
         a,w=W[k];f=W[k+1][0]-.04 if k+1<len(W) else N/30
-        if t<min(f,a+.95) and a>=CUT[c]/30-.1:put(im,leg(w),540,1510,float(np.interp(t-a+.04,[0,.08],[.93,1])))
+        if t<min(f,a+.95) and a>=CUT[c]/30-.1:put(im,leg(w),590 if c<6 else 540,1170,float(np.interp(t-a+.04,[0,.08],[.93,1])))
     return im.clip(0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i src/v.mov -frames:v {b-a} -vf scale=in_color_matrix=bt709 -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
