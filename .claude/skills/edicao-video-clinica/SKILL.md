@@ -235,6 +235,19 @@ alta e dourada. `title_lines` e `name_card` são opcionais (sem nome informado �
   a detecção falha (pessoa de costas). Confira sempre a folha de quadros: o detector errou num
   B-roll com a moça de costas para a câmera e cortou a cabeça.
 
+## 4g. Formato "duas colunas" (✅ / ❌) — 2026-12-30
+
+Referência: dois cards no topo o vídeo inteiro ("AJUDA O COLÁGENO ✅" / "NEM FAZ CÓCEGAS ❌") e,
+sob a coluna certa, a foto quadrada (290 px, cantos 20) com etiqueta do nome, que aparece no início
+da frase e sai no início da próxima (fade 0,12 s). Script: `scripts/cards.py <pasta>` lê
+`items.json` (`side` L/R, `label` com `|` para quebra, `img`, `focus`, `crop` opcional para tirar
+marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
+- **Cards brancos, texto escuro, Montserrat ExtraBold**, sombra leve (pedido dela; o card escuro
+  com serifa da referência foi trocado). Emojis Twemoji (jsdelivr).
+- **Margem**: cards em x 110–525 / 555–970, topo y 130 ("afasta um pouco da margem").
+- Fotos: o Wikimedia ficou bloqueado (429); ela mesma mandou as fotos no chat. Corte marca d'água
+  (ex.: "shutterstock") com `crop`.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
