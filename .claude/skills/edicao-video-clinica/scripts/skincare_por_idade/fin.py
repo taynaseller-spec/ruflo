@@ -49,7 +49,7 @@ def quadro(i,q):
     k=max((n for n,(a,_) in enumerate(W) if a-.04<=t),default=None)
     if k is not None:
         a,w=W[k];f=W[k+1][0]-.04 if k+1<len(W) else N/30
-        if t<min(f,a+1.0):put(im,leg(w),540,990 if not fim else 1010,float(np.interp(t-a+.04,[0,.08],[.93,1])))
+        if t<min(f,a+1.0) and not(fim and a<TF):put(im,leg(w),540,990 if not fim else 1010,float(np.interp(t-a+.04,[0,.08],[.93,1])))
     return im.clip(0,255).astype(np.uint8)
 def run(a,b,snk):
     p=subprocess.Popen(f"ffmpeg -v error -threads 1 -ss {max(0,a/30-.001):.4f} -i src/a.mp4 -frames:v {b-a} -vf scale=in_color_matrix=bt709 -f rawvideo -pix_fmt bgr24 -",shell=True,stdout=-1)
