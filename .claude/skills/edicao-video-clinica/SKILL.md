@@ -273,7 +273,8 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
   manter só a lógica (colunas + foto que vai para a coluna). Vídeo de CapCut termina com tela preta
   do CapCut: cortar no `scene` > 0,3 do fim.
 - **Altura (correção da Bruna — entendi errado na 1ª vez):** os cards FALSO/VERDADE e as colunas
-  FICAM EM CIMA (`hdr_y` 190, `slot_y0` 300). O que desce é só a FOTO GRANDE do meio: centro em
+  FICAM EM CIMA, mas LONGE DAS MARGENS (`col_x` [290,790], `hdr_y` 250, `slot_y0` 360; com 235/845
+  e y 190 ela achou colado na margem). O que desce é só a FOTO GRANDE do meio: centro em
   y 1490 (380 px), no peito, longe do rosto. "Abaixar as imagens" = a foto do meio, não os cards.
 - **Imagens complementares = figurinhas, igual à referência:** recorte sem moldura com contorno branco
   e sombra suave (`sticker` no fv.json; Twemoji SVG via cdn.jsdelivr.net/gh/jdecked/twemoji +
