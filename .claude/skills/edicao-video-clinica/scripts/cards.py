@@ -18,8 +18,8 @@ def card(img,box,lines,emoji,fs=50):
         d.text((tx,y),l,font=f,fill=FG)
         if extra: img.alpha_composite(em,(int(tx+tw+12),int(y+fs*0.22)))
 hd=Image.new('RGBA',(W,H),(0,0,0,0))
-card(hd,(110,130,525,330),['AJUDA O','COLÁGENO'],D+'/em/check.png')
-card(hd,(555,130,970,330),['NEM FAZ','CÓCEGAS'],D+'/em/x.png')
+card(hd,(555,130,970,330),['AJUDA O','COLÁGENO'],D+'/em/check.png')
+card(hd,(110,130,525,330),['NEM FAZ','CÓCEGAS'],D+'/em/x.png')
 hd.save(D+'/ov/header.png')
 items=json.load(open(D+'/items.json'))
 for k,it in enumerate(items):
