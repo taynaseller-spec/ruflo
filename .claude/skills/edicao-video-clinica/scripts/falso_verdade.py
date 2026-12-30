@@ -40,6 +40,7 @@ for it in cfg['items']:
     k=cnt[it['side']]; cnt[it['side']]+=1
     slot=(HX[it['side']], cfg['slot_y0']+k*(TH+cfg['slot_gap'])+TH/2)
     items.append(dict(it,bigim=big,lab=lab,slot=slot))
+extras=[dict(e,bigim=shadowed(tile(D+'/'+e['img'],BIG,e.get('crop'),e.get('focus',(.5,.5))),30,pad=40,alpha=90,blur=18,dy=12),lab=pill(e['label'],cfg['lab_fs'])) for e in cfg.get('extras',[])]
 OUT=cfg['clear_at']; MV=0.7; IN=0.35
 cache=None; ckey=None
 for n in range(N):
@@ -50,6 +51,8 @@ for n in range(N):
         if t<s: continue
         if t<m: key.append((it['label'],round(min((t-s)/IN,1),3),0)); 
         else: key.append((it['label'],1,round(min((t-m)/MV,1),3)))
+    for e in extras:
+        if e['show']<=t<e['hide']: key.append((e['label'],round(min((t-e['show'])/0.25,1,(e['hide']-t)/0.25),3)))
     pulse={}
     for it in items:
         dt=t-(it['move']+MV)
@@ -79,5 +82,10 @@ for n in range(N):
                     paste_c(fr,it['bigim'],cx,cy,sc,ga)
                     la=max(0,1-p/0.35)
                     if la>0: paste_c(fr,it['lab'],BC[0],BC[1]+BIG/2+cfg['lab_gap'],1.0,la*ga)
+            for e in extras:
+                if e['show']<=t<e['hide']:
+                    a=min((t-e['show'])/0.25,1,(e['hide']-t)/0.25); p=ease_o(a); sc=0.9+0.1*p
+                    paste_c(fr,e['bigim'],BC[0],BC[1],sc,p*ga)
+                    paste_c(fr,e['lab'],BC[0],BC[1]+BIG/2+cfg['lab_gap'],sc,p*ga)
         cache=fr.tobytes(); ckey=key
     sys.stdout.buffer.write(cache)

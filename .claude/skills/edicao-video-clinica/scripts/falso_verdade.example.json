@@ -18,48 +18,48 @@
 235,
 845
 ],
-"hdr_y": 190,
-"slot_y0": 300,
+"hdr_y": 1060,
+"slot_y0": 1165,
 "slot_gap": 22,
 "thumb": 170,
-"big": 400,
+"big": 380,
 "big_center": [
 540,
-1270
+1490
 ],
 "clear_at": 38.55,
 "items": [
 {
 "label": "Chiclete sem açúcar",
-"img": "img/chiclete.jpg",
+"img": "img/chiclete2.png",
 "side": "V",
 "show": 0.05,
 "move": 1.4,
 "focus": [
-0.5,
-0.5
+0.47,
+0.55
 ]
 },
 {
 "label": "Bicarbonato",
-"img": "img/bicarbonato.jpg",
+"img": "img/bicarbonato2.png",
 "side": "F",
 "show": 5.9,
 "move": 7.42,
 "focus": [
-0.25,
+0.5,
 0.45
 ]
 },
 {
 "label": "Morango",
-"img": "img/morango.jpg",
+"img": "img/morango2.png",
 "side": "V",
 "show": 17.7,
 "move": 19.12,
 "focus": [
-0.3,
-0.8
+0.5,
+0.5
 ]
 },
 {
@@ -75,12 +75,36 @@
 },
 {
 "label": "Irrigador oral",
-"img": "img/ph4.png",
+"img": "img/irrigador.png",
 "side": "V",
 "show": 31.0,
 "move": 32.82,
 "focus": [
-0.5,
+0.45,
+0.45
+]
+}
+],
+"extras": [
+{
+"label": "Chiclete com açúcar",
+"img": "img/chiclete_acucar.jpg",
+"show": 3.4,
+"hide": 4.8
+},
+{
+"label": "Bala com açúcar",
+"img": "img/bala.jpg",
+"show": 4.8,
+"hide": 5.8
+},
+{
+"label": "Vitamina C",
+"img": "img/vitc.jpg",
+"show": 19.95,
+"hide": 21.7,
+"focus": [
+0.45,
 0.5
 ]
 }

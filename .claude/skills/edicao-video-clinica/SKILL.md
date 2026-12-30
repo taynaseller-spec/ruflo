@@ -272,6 +272,13 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
 - "Referência com muitos efeitos, mas quero sofisticado": tirar flashes de cor, adesivos e tremidos;
   manter só a lógica (colunas + foto que vai para a coluna). Vídeo de CapCut termina com tela preta
   do CapCut: cortar no `scene` > 0,3 do fim.
+- **Altura (correção da Bruna):** cards FALSO/VERDADE e colunas NA ALTURA DO PEITO, nunca perto do
+  rosto: `hdr_y` 1060, `slot_y0` 1165, foto grande centrada em y 1490 (380 px). Ela pediu "abaixa tudo,
+  tá muito na cara dela".
+- **Fotos extras (`extras` no fv.json):** quando ela cita algo de passagem (ex.: "se tiver açúcar" →
+  chiclete com açúcar + bala com açúcar; "vitamina C" → laranja), mostrar foto rápida no centro com
+  nome, que some sozinha (`show`/`hide`), sem ir para coluna. A referência faz isso; ela gosta.
+- Fotos que ela mesma mandar substituem as minhas (fundo transparente → branco).
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
