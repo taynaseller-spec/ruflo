@@ -1,0 +1,88 @@
+{
+"end": 43.28,
+"font": "Montserrat-ExtraBold.ttf",
+"hdr_fs": 58,
+"lab_fs": 40,
+"lab_gap": 40,
+"headers": {
+"F": {
+"text": "FALSO",
+"emoji": "em/x.png"
+},
+"V": {
+"text": "VERDADE",
+"emoji": "em/check.png"
+}
+},
+"col_x": [
+235,
+845
+],
+"hdr_y": 190,
+"slot_y0": 300,
+"slot_gap": 22,
+"thumb": 170,
+"big": 400,
+"big_center": [
+540,
+1270
+],
+"clear_at": 38.55,
+"items": [
+{
+"label": "Chiclete sem açúcar",
+"img": "img/chiclete.jpg",
+"side": "V",
+"show": 0.05,
+"move": 1.4,
+"focus": [
+0.5,
+0.5
+]
+},
+{
+"label": "Bicarbonato",
+"img": "img/bicarbonato.jpg",
+"side": "F",
+"show": 5.9,
+"move": 7.42,
+"focus": [
+0.25,
+0.45
+]
+},
+{
+"label": "Morango",
+"img": "img/morango.jpg",
+"side": "V",
+"show": 17.7,
+"move": 19.12,
+"focus": [
+0.3,
+0.8
+]
+},
+{
+"label": "Palito de dente",
+"img": "img/palito.jpg",
+"side": "F",
+"show": 24.9,
+"move": 26.9,
+"focus": [
+0.5,
+0.35
+]
+},
+{
+"label": "Irrigador oral",
+"img": "img/ph4.png",
+"side": "V",
+"show": 31.0,
+"move": 32.82,
+"focus": [
+0.5,
+0.5
+]
+}
+]
+}

@@ -256,6 +256,23 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
 - Fotos: o Wikimedia ficou bloqueado (429); ela mesma mandou as fotos no chat. Corte marca d'água
   (ex.: "shutterstock") com `crop`.
 
+## 4h. Formato FALSO / VERDADE + fotos da internet (2026-12-30)
+
+- **Fotos livres que FUNCIONAM aqui:** os CDNs `images.pexels.com` (URL
+  `https://images.pexels.com/photos/<ID>/pexels-photo-<ID>.jpeg?auto=compress&w=900`),
+  `cdn.pixabay.com` e `burst.shopifycdn.com` (Shopify Burst) baixam com curl. Os sites (pexels.com,
+  pixabay.com) bloqueiam curl: ache o ID/URL com WebSearch (`allowed_domains`) ou com o agente
+  `web-fetch` lendo a página. Wikimedia e Unsplash seguem bloqueados (429 / anti-robô; não contornar).
+  Quando ela perguntar "não consegue achar na internet?", é esse o caminho, antes de pedir foto.
+- `scripts/falso_verdade.py <pasta>` + `fv.json` (modelo em `falso_verdade.example.json`): cards
+  brancos "FALSO ❌" (esq.) / "VERDADE ✅" (dir.); na pergunta a foto quadrada aparece grande no
+  peito com o nome; na resposta ela encolhe e desliza (primeiro para o lado, depois para cima, sem
+  passar no rosto) até a coluna e fica empilhada; leve pulso no card que recebe. Tela limpa no CTA.
+  Gera frames RGBA no stdout → `ffmpeg -f rawvideo -pix_fmt rgba -s 1080x1920 -r 30 -i -`.
+- "Referência com muitos efeitos, mas quero sofisticado": tirar flashes de cor, adesivos e tremidos;
+  manter só a lógica (colunas + foto que vai para a coluna). Vídeo de CapCut termina com tela preta
+  do CapCut: cortar no `scene` > 0,3 do fim.
+
 ## 5. Registro de aprendizados (erros e correções da usuária)
 
 | # | Data | Erro | Correção / regra permanente |
