@@ -278,8 +278,9 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
 - **Imagens complementares = figurinhas, igual à referência:** recorte sem moldura com contorno branco
   e sombra suave (`sticker` no fv.json; Twemoji SVG via cdn.jsdelivr.net/gh/jdecked/twemoji +
   `pip install cairosvg`; moeda "VIT. C" desenhada em PIL). Aparecem ao lado do corpo, na altura do
-  peito, quando ela cita o assunto. Doces/açúcar viram item da coluna FALSO (vão para lá);
-  vitamina C só aparece e some (`extras` com `show`/`hide`). Sem nome embaixo.
+  peito, quando ela cita o assunto. NUNCA vão para as colunas (ela corrigiu: "tira as balinhas do
+  falso, só aparece e some") e ficam NO MEIO (x 540, y ~1450), não no canto. `extras` com
+  `show`/`hide`. Sem nome embaixo.
 - Fotos que ela mesma mandar substituem as minhas (fundo transparente → branco).
 
 ## 5. Registro de aprendizados (erros e correções da usuária)
