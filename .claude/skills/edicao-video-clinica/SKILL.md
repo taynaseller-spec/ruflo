@@ -250,6 +250,7 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
   quadros antes de montar.
 - **A foto só aparece quando ela aponta** para o card (pegue o quadro em que a mão sobe, a 10 fps),
   e fica até ela apontar para o outro lado.
+- **No CTA final ("me segue…") a tela fica limpa**: os cards do topo saem (fade 0,15 s) no início do CTA, para ela colocar o próprio card de seguir.
 - **Nada sobre a cabeça/olhos**: se a foto e a etiqueta encostam no cabelo, desça a apresentadora
   (pad de 200 px no topo, preenchido com a faixa de parede de cima esticada + gblur 6, sem emenda).
 - Fotos: o Wikimedia ficou bloqueado (429); ela mesma mandou as fotos no chat. Corte marca d'água
