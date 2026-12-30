@@ -31,17 +31,17 @@ def item(n,w,h):
 def put(im,P,x,y,s=1,o=1):
     h,w=P.shape[:2];X,Y=int(np.ceil(w*s/2))+2,int(np.ceil(h*s/2))+2;x0,y0,x1,y1=max(0,int(x)-X),max(0,int(y)-Y),min(1080,int(x)+X),min(1920,int(y)+Y)
     q=cv2.warpAffine(P,np.float32([[s,0,x-x0-w*s/2],[0,s,y-y0-h*s/2]]),(x1-x0,y1-y0),flags=1)*o;D=im[y0:y1,x0:x1];D[:]=D*(1-q[...,3:]/255)+q[...,:3]
+MT=np.load('mt/rvm.npy',mmap_mode='r')   # recorte da pessoa (rv.py)
 def ease(u):u=min(max(u,0),1);return u*u*(3-2*u)
 def quadro(i,q):
     t=i/30;c=max(k for k in range(7) if CUT[k]<=i);u=(i-CUT[c])/(CUT[c+1]-CUT[c]);z=1.075-.07*u      # so zoom out
     x0,y0=760,700;tx=min(0,max(1080-1080*z,x0-z*x0));ty=min(0,max(1920-1920*z,y0-z*y0))
     im=cv2.warpAffine(q,np.float32([[z,0,tx],[0,z,ty]]),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=1).astype(np.float32)
     if c<6:
-        put(im,titulo(R[c][0]),540,250)
-        for n,w,h,y in R[c][1]:
-            a=CUT[c]/30+float(np.interp(y,[500,760,985,1215],[.07,.40,.72,1.0]))     # a mao desce e a foto entra
-            if t>=a-.001:
-                e=ease((t-a+1/30)/.27);put(im,item(n,w,h),XC,y,(1.28-.28*e)/1.35,min(1,e*2.2))
+        P=im.copy()
+        for n,w,h,y in R[c][1]:put(im,item(n,w,h),XC,y,1/1.35)     # fotos fixas desde o corte
+        m=cv2.warpAffine(np.asarray(MT[i]),np.float32([[z,0,tx],[0,z,ty]]),(1080,1920),flags=1).astype(np.float32)/255;m=np.clip((m-.12)/.8,0,1)[...,None]
+        im=im*(1-m)+P*m;put(im,titulo(R[c][0]),540,250)     # a mao passa na frente das fotos
     k=max((n for n,(a,_) in enumerate(W) if a-.04<=t),default=None)
     if k is not None:
         a,w=W[k];f=W[k+1][0]-.04 if k+1<len(W) else N/30
