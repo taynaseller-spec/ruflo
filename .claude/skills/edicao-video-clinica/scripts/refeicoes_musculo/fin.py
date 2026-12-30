@@ -8,7 +8,7 @@ R=[('CAFÉ DA MANHÃ',[('vitamina',280,240,520),('tapioca',300,220,758),('banana
 ('ALMOÇO',[('arroz',300,300,550),('bolonhesa',300,300,865),('legumes',300,300,1180)]),
 ('LANCHE DA TARDE',[('suco',330,350,590),('wrap',330,330,980)]),
 ('JANTAR',[('almondega',320,320,570),('carne',320,320,960)]),
-('CEIA',[('pasta',350,350,640)])]
+('CEIA',[('pasta',330,330,590),('banana',330,300,960)])]
 XC=258
 W="""0.10 café;0.44 da;0.50 manhã;0.82 de;0.88 quem;0.98 tá;1.12 buscando;1.40 músculo;2.18 lanche;2.51 da;2.65 manhã;2.99 de;3.13 quem;3.25 tá;3.37 buscando;3.59 músculo;4.20 almoço;4.74 de;4.86 quem;4.96 tá;5.10 buscando;5.34 músculo
 6.13 lanche;6.44 da;6.58 tarde;6.90 de;7.08 quem;7.18 tá;7.30 buscando;7.54 músculo;8.18 jantar;8.70 de;8.85 quem;8.96 tá;9.09 buscando;9.38 músculo;10.22 e a;10.36 ceia;10.80 de;10.90 quem;11.05 tá;11.15 buscando;11.42 músculo
