@@ -20,6 +20,6 @@ for k,c in enumerate(CH):
 R=np.exp(-np.arange(int(1.6*r))/r/.38)[:,None]*rng.normal(size=(int(1.6*r),2));L=1<<21
 w=np.stack([np.fft.irfft(np.fft.rfft(y[:,c],L)*np.fft.rfft(R[:,c],L),L)[:n] for c in(0,1)],1);y+=w/np.abs(w).max()*np.abs(y).max()*.35
 t=np.arange(int(.12*r))/r;P=np.sin(2*np.pi*(520*t+1500*t*t))*np.exp(-t/.03)*np.minimum(t/.003,1)
-for k in range(10):add(P,.8+k*.95,.05)
+
 e=np.minimum(np.arange(n)/r/.05,1)*np.minimum((n-np.arange(n))/r/1.4,1);y*=e[:,None]
 o=wave.open('m.wav','wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(r);o.writeframes((y/np.abs(y).max()*.8*32767).astype(np.int16).tobytes())

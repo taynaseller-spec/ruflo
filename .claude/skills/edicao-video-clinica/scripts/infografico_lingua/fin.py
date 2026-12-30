@@ -11,8 +11,8 @@ IT=[('Rachaduras na língua','Geralmente é uma variação normal. Pede higiene 
 ('Língua geográfica','Inflamação benigna, de causa desconhecida.'),
 ('Saburra preta','Acúmulo de bactérias e fungos, cigarro, antibióticos ou pouca higiene.'),
 ('Saburra no centro','Pouca higiene da língua ou boca seca.')]
-X0,X1,GX,GY=72,1008,14,12;CW=(X1-X0-GX)//2;FW=158;Y0=402;AL=[196,196,196,196,232]
-T0=lambda k:.8+.95*k
+X0,X1,GX,GY=72,1008,14,12;CW=(X1-X0-GX)//2;FW=158;Y0=476;AL=[196,196,196,196,232]
+T0=lambda k:-9                                  # tudo fixo desde o quadro 0
 def F(s,w):f=ImageFont.truetype('Mont.ttf',s*K);f.set_variation_by_axes([w]);return f
 def linhas(t,f,w):
     o=['']
@@ -63,7 +63,7 @@ def rodape():
     d.text((116*K,36*K),'A língua sozinha não fecha diagnóstico.',PT,font=F(29,800),anchor='lm');d.text((116*K,74*K),'Mudança que não passa merece uma avaliação.',RX,font=F(28,800),anchor='lm');return fim(im,w,h,24)
 @functools.lru_cache(None)
 def pecas():
-    P=[(titulo(),(X0+X1)/2,186+101,-9)];y=Y0;ys=[]
+    P=[(titulo(),(X0+X1)/2,260+101,-9)];y=Y0;ys=[]
     for h in AL:ys.append(y);y+=h+GY
     for k in range(9):
         c,l=(0,k) if k<5 else (1,k-5);P.append((card(k,CW,AL[l]),X0+c*(CW+GX)+CW/2,ys[l]+AL[l]/2,T0(k)))
