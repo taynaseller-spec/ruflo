@@ -1,7 +1,7 @@
 # infografico das 9 linguas por cima do clipe da consulta. fin.py t quadros.. | r parte ini fim
 import cv2,numpy as np,subprocess,sys,functools,json,math
 from PIL import Image,ImageDraw,ImageFont
-cv2.setNumThreads(1);N=624;LI=(243,238,252);RX=(91,44,145);PT=(20,18,28);K=3
+cv2.setNumThreads(1);N=300;LI=(243,238,252);RX=(91,44,145);PT=(20,18,28);K=3
 IT=[('Rachaduras na língua','Geralmente é uma variação normal. Pede higiene caprichada nas fendas.'),
 ('Língua vermelha e lisa','Pode indicar falta de vitamina B12, folato ou ferro.'),
 ('Saburra no fundo da língua','Acúmulo de bactérias, boca seca ou pouca higiene da língua.'),
@@ -69,7 +69,7 @@ def pecas():
         c,l=(0,k) if k<5 else (1,k-5);P.append((card(k,CW,AL[l]),X0+c*(CW+GX)+CW/2,ys[l]+AL[l]/2,T0(k)))
     P.append((rodape(),(X0+X1)/2,y+54,T0(9)));return P
 def quadro(i,q):
-    t=i/30;im=np.vstack([q[129:0:-1],q[:1791]]).astype(np.float32)
+    t=i/30;im=q.astype(np.float32)
     for m,x,y,t0 in pecas():
         u=(t-t0)/.3
         if u<0:continue

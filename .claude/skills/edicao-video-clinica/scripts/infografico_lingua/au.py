@@ -1,6 +1,6 @@
 # trilha propria, leve (piano suave + pad), 20.8 s; toque discreto em cada item
 import numpy as np,wave
-r=48000;D=20.8;n=int(D*r);y=np.zeros((n,2));rng=np.random.default_rng(3)
+r=48000;D=10.0;n=int(D*r);y=np.zeros((n,2));rng=np.random.default_rng(3)
 f=lambda m:440*2**((m-69)/12)
 def add(s,t,v,p=0.):
     i=int(t*r);m=min(len(s),n-i)
