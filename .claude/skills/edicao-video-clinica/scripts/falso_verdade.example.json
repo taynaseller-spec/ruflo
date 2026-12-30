@@ -18,8 +18,8 @@
 235,
 845
 ],
-"hdr_y": 1060,
-"slot_y0": 1165,
+"hdr_y": 190,
+"slot_y0": 300,
 "slot_gap": 22,
 "thumb": 170,
 "big": 380,
@@ -39,6 +39,18 @@
 0.47,
 0.55
 ]
+},
+{
+"label": "",
+"sticker": "img/doces.png",
+"side": "F",
+"show": 3.4,
+"move": 5.0,
+"pos": [
+540,
+1430
+],
+"size": 360
 },
 {
 "label": "Bicarbonato",
@@ -87,26 +99,14 @@
 ],
 "extras": [
 {
-"label": "Chiclete com açúcar",
-"img": "img/chiclete_acucar.jpg",
-"show": 3.4,
-"hide": 4.8
-},
-{
-"label": "Bala com açúcar",
-"img": "img/bala.jpg",
-"show": 4.8,
-"hide": 5.8
-},
-{
-"label": "Vitamina C",
-"img": "img/vitc.jpg",
-"show": 19.95,
-"hide": 21.7,
-"focus": [
-0.45,
-0.5
-]
+"sticker": "img/vitc_coin.png",
+"show": 20.1,
+"hide": 22.3,
+"pos": [
+300,
+1430
+],
+"size": 260
 }
 ]
 }

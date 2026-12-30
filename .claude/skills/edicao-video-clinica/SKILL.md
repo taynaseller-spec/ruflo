@@ -272,12 +272,14 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
 - "Referência com muitos efeitos, mas quero sofisticado": tirar flashes de cor, adesivos e tremidos;
   manter só a lógica (colunas + foto que vai para a coluna). Vídeo de CapCut termina com tela preta
   do CapCut: cortar no `scene` > 0,3 do fim.
-- **Altura (correção da Bruna):** cards FALSO/VERDADE e colunas NA ALTURA DO PEITO, nunca perto do
-  rosto: `hdr_y` 1060, `slot_y0` 1165, foto grande centrada em y 1490 (380 px). Ela pediu "abaixa tudo,
-  tá muito na cara dela".
-- **Fotos extras (`extras` no fv.json):** quando ela cita algo de passagem (ex.: "se tiver açúcar" →
-  chiclete com açúcar + bala com açúcar; "vitamina C" → laranja), mostrar foto rápida no centro com
-  nome, que some sozinha (`show`/`hide`), sem ir para coluna. A referência faz isso; ela gosta.
+- **Altura (correção da Bruna — entendi errado na 1ª vez):** os cards FALSO/VERDADE e as colunas
+  FICAM EM CIMA (`hdr_y` 190, `slot_y0` 300). O que desce é só a FOTO GRANDE do meio: centro em
+  y 1490 (380 px), no peito, longe do rosto. "Abaixar as imagens" = a foto do meio, não os cards.
+- **Imagens complementares = figurinhas, igual à referência:** recorte sem moldura com contorno branco
+  e sombra suave (`sticker` no fv.json; Twemoji SVG via cdn.jsdelivr.net/gh/jdecked/twemoji +
+  `pip install cairosvg`; moeda "VIT. C" desenhada em PIL). Aparecem ao lado do corpo, na altura do
+  peito, quando ela cita o assunto. Doces/açúcar viram item da coluna FALSO (vão para lá);
+  vitamina C só aparece e some (`extras` com `show`/`hide`). Sem nome embaixo.
 - Fotos que ela mesma mandar substituem as minhas (fundo transparente → branco).
 
 ## 5. Registro de aprendizados (erros e correções da usuária)

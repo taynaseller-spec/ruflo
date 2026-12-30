@@ -10,6 +10,11 @@ def shadowed(img,r,pad=24,alpha=80,blur=12,dy=8):
     w,h=img.size; out=Image.new('RGBA',(w+2*pad,h+2*pad),(0,0,0,0))
     sh=Image.new('RGBA',out.size,(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle((pad,pad+dy,pad+w,pad+h+dy),r,fill=(0,0,0,alpha))
     out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur))); out.alpha_composite(img,(pad,pad)); return out
+def sticker(path,S):
+    im=Image.open(path).convert('RGBA'); im.thumbnail((S,S),Image.LANCZOS)
+    pad=40; out=Image.new('RGBA',(S+2*pad,S+2*pad),(0,0,0,0)); x=pad+(S-im.width)//2; y=pad+(S-im.height)//2
+    sh=Image.new('RGBA',out.size,(0,0,0,0)); a=Image.new('L',out.size,0); a.paste(im.getchannel('A').point(lambda v:int(v*0.35)),(x,y+10))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(14))); out.alpha_composite(sh); out.alpha_composite(im,(x,y)); return out
 def tile(path,S,crop=None,focus=(.5,.5),border=10,r=30):
     ph=Image.open(path).convert('RGB')
     if crop: ph=ph.crop(tuple(crop))
@@ -35,12 +40,12 @@ HX={'F':cfg['col_x'][0],'V':cfg['col_x'][1]}; HY=cfg['hdr_y']
 BIG=cfg['big']; TH=cfg['thumb']; BC=cfg['big_center']
 items=[]; cnt={'F':0,'V':0}
 for it in cfg['items']:
-    big=shadowed(tile(D+'/'+it['img'],BIG,it.get('crop'),it.get('focus',(.5,.5))),30,pad=40,alpha=90,blur=18,dy=12)
-    lab=pill(it['label'],cfg['lab_fs'])
+    big=sticker(D+'/'+it['sticker'],it.get('size',BIG)) if it.get('sticker') else shadowed(tile(D+'/'+it['img'],BIG,it.get('crop'),it.get('focus',(.5,.5))),30,pad=40,alpha=90,blur=18,dy=12)
+    lab=pill(it['label'],cfg['lab_fs']) if it.get('label') else None
     k=cnt[it['side']]; cnt[it['side']]+=1
     slot=(HX[it['side']], cfg['slot_y0']+k*(TH+cfg['slot_gap'])+TH/2)
-    items.append(dict(it,bigim=big,lab=lab,slot=slot))
-extras=[dict(e,bigim=shadowed(tile(D+'/'+e['img'],BIG,e.get('crop'),e.get('focus',(.5,.5))),30,pad=40,alpha=90,blur=18,dy=12),lab=pill(e['label'],cfg['lab_fs'])) for e in cfg.get('extras',[])]
+    items.append(dict(it,bigim=big,lab=lab,slot=slot,c=it.get('pos',BC),fs=TH/it.get('size',BIG)))
+extras=[dict(e,bigim=sticker(D+'/'+e['sticker'],e.get('size',BIG)) if e.get('sticker') else shadowed(tile(D+'/'+e['img'],BIG,e.get('crop'),e.get('focus',(.5,.5))),30,pad=40,alpha=90,blur=18,dy=12),lab=pill(e['label'],cfg['lab_fs']) if e.get('label') else None,c=e.get('pos',BC)) for e in cfg.get('extras',[])]
 OUT=cfg['clear_at']; MV=0.7; IN=0.35
 cache=None; ckey=None
 for n in range(N):
@@ -52,7 +57,7 @@ for n in range(N):
         if t<m: key.append((it['label'],round(min((t-s)/IN,1),3),0)); 
         else: key.append((it['label'],1,round(min((t-m)/MV,1),3)))
     for e in extras:
-        if e['show']<=t<e['hide']: key.append((e['label'],round(min((t-e['show'])/0.25,1,(e['hide']-t)/0.25),3)))
+        if e['show']<=t<e['hide']: key.append((e.get('label') or e['sticker'],round(min((t-e['show'])/0.25,1,(e['hide']-t)/0.25),3)))
     pulse={}
     for it in items:
         dt=t-(it['move']+MV)
@@ -72,20 +77,20 @@ for n in range(N):
                 bsc=BIG/ (BIG+80)  # not used
                 if t<m:
                     p=ease_o((t-s)/IN); sc=0.9+0.1*p
-                    paste_c(fr,it['bigim'],BC[0],BC[1],sc,p*ga)
-                    paste_c(fr,it['lab'],BC[0],BC[1]+BIG/2+cfg['lab_gap'],sc,p*ga)
+                    paste_c(fr,it['bigim'],it['c'][0],it['c'][1],sc,p*ga)
+                    if it['lab']: paste_c(fr,it['lab'],it['c'][0],it['c'][1]+BIG/2+cfg['lab_gap'],sc,p*ga)
                 else:
-                    p=min(max((t-m)/MV,0),1); fs=TH/BIG
+                    p=min(max((t-m)/MV,0),1); fs=it['fs']; C=it['c']
                     ps=ease_o(min(p*1.4,1)); px=ease_o(min(p*1.25,1)); py=ease_io(max(0,(p-0.25)/0.75))
                     sc=1+(fs-1)*ps
-                    cx=BC[0]+(it['slot'][0]-BC[0])*px; cy=BC[1]+(it['slot'][1]-BC[1])*py
+                    cx=C[0]+(it['slot'][0]-C[0])*px; cy=C[1]+(it['slot'][1]-C[1])*py
                     paste_c(fr,it['bigim'],cx,cy,sc,ga)
                     la=max(0,1-p/0.35)
-                    if la>0: paste_c(fr,it['lab'],BC[0],BC[1]+BIG/2+cfg['lab_gap'],1.0,la*ga)
+                    if la>0 and it['lab']: paste_c(fr,it['lab'],C[0],C[1]+BIG/2+cfg['lab_gap'],1.0,la*ga)
             for e in extras:
                 if e['show']<=t<e['hide']:
                     a=min((t-e['show'])/0.25,1,(e['hide']-t)/0.25); p=ease_o(a); sc=0.9+0.1*p
-                    paste_c(fr,e['bigim'],BC[0],BC[1],sc,p*ga)
-                    paste_c(fr,e['lab'],BC[0],BC[1]+BIG/2+cfg['lab_gap'],sc,p*ga)
+                    paste_c(fr,e['bigim'],e['c'][0],e['c'][1],sc,p*ga)
+                    if e['lab']: paste_c(fr,e['lab'],e['c'][0],e['c'][1]+BIG/2+cfg['lab_gap'],sc,p*ga)
         cache=fr.tobytes(); ckey=key
     sys.stdout.buffer.write(cache)
