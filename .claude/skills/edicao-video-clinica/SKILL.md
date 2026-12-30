@@ -282,6 +282,13 @@ marca d'água) e gera `ov/header.png` + `ov/i<k>.png` para sobrepor com ffmpeg.
   peito, quando ela cita o assunto. NUNCA vão para as colunas (ela corrigiu: "tira as balinhas do
   falso, só aparece e some") e ficam NO MEIO (x 540, y ~1450), não no canto. `extras` com
   `show`/`hide`. Sem nome embaixo.
+- **Legenda no FALSO/VERDADE:** palavra a palavra, Montserrat ExtraBold 84, branca, minúscula, y 1200
+  (entre o queixo e a foto do meio). Corrigir whisper: "vis a cari" → "evita cárie?", "rígado" →
+  "irrigador", "estregar" → "esfregar".
+- **Palavra do CTA (ex.: SORRISO):** BRANCA (não dourada), maior (fs 150), MAIS BAIXA, na altura do
+  microfone/peito (y 1420), longe do rosto; fica até o fim. Um círculo branco "à mão" se desenha em
+  volta (0,6 s, desenho ASS `\p1` quadro a quadro). O resto da frase continua palavra a palavra
+  embaixo (y 1650). Modelo: `scripts/falso_verdade_legenda.example.ass`.
 - Fotos que ela mesma mandar substituem as minhas (fundo transparente → branco).
 
 ## 5. Registro de aprendizados (erros e correções da usuária)

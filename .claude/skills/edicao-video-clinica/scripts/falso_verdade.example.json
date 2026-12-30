@@ -64,13 +64,13 @@
 },
 {
 "label": "Palito de dente",
-"img": "img/palito.jpg",
+"img": "img/palito2.png",
 "side": "F",
 "show": 24.9,
 "move": 26.9,
 "focus": [
-0.5,
-0.35
+0.45,
+0.5
 ]
 },
 {
