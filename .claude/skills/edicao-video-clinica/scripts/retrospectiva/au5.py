@@ -1,7 +1,7 @@
 # Trilha propria: abertura com cliques de camera/fita, silencio no titulo, violao a 140 BPM (1 corte por batida)
 import numpy as np,wave
 from scipy.signal import lfilter,butter,sosfilt
-R=48000;N=924;T=N/30;n=int(R*T);M=np.zeros((n+3*R,2));F=np.zeros_like(M);rg=np.random.default_rng(7)
+R=48000;N=1001;T=N/30;n=int(R*T);M=np.zeros((n+3*R,2));F=np.zeros_like(M);rg=np.random.default_rng(7)
 def add(B,x,t,g,p=0):
     i=int(t*R);x=x[:len(B)-i];B[i:i+len(x),0]+=x*g*np.sqrt(.5-p/2)*1.41;B[i:i+len(x),1]+=x*g*np.sqrt(.5+p/2)*1.41
 bp=lambda x,lo,hi:sosfilt(butter(2,[lo,hi],'band',fs=R,output='sos'),x)
@@ -25,10 +25,10 @@ C=[(38,[50,57,62,66,69]),(45,[52,57,61,64,69]),(47,[54,59,62,66,71]),(43,[50,55,
 pat=[0,2,3,1,4,2,3,1]
 tt=lambda d:np.arange(int(d*R))/R
 def kick():t=tt(.3);return np.sin(2*np.pi*(46*t+2.6*(1-np.exp(-40*t))))*np.exp(-11*t)
-for q in range(63):
+for q in range(69):
     ba,c=C[(q//4)%4];s=t0+q*b
-    if q>=61:
-        if q==61:
+    if q>=67:
+        if q==67:
             for j,k in enumerate(C[0][1]):add(M,pluck(k,2.2,.6),s+j*.018,.3,(j-2)*.15)
             add(M,pluck(38,2.2,.35),s,.55);add(M,kick(),s,.6)
         continue
@@ -44,10 +44,10 @@ for q in range(63):
     if q>=20 and q%4==0:  # melodia na segunda metade
         for j,(k,o) in enumerate(((78,0),(76,1),(74,1.5),(69,3)) if (q//4)%2 else ((74,0),(76,1),(78,2))):add(M,pluck(k,1.1,.8),s+o*b,.2,.1)
 # clique de camera leve em alguns cortes, whoosh nas viradas
-for q in(0,3,7,14,18,24,32,40,49,61):add(F,click(),t0+q*b,.2,.2*(-1)**q)
-for q in(20,36,61):
+for q in(0,3,7,14,18,24,32,40,49,57,67):add(F,click(),t0+q*b,.2,.2*(-1)**q)
+for q in(20,44,67):
     L=int(.5*R);w=bp(rg.normal(size=L),500,5000)*np.sin(np.linspace(0,np.pi,L))**2;add(F,w/np.abs(w).max(),t0+q*b-.32,.24)
 d=int(b*.75*R);M[d:]+=.14*M[:-d,::-1]
 X=M/np.abs(M).max()*.95+F*.62;X=np.tanh(X[:n]*1.25);k=int(.35*R);X[-k:]*=np.linspace(1,0,k)[:,None]
 X/=np.abs(X).max()/.85
-o=wave.open('m6.wav','wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(R);o.writeframes((X*32767).astype('<i2').tobytes())
+o=wave.open('m7.wav','wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(R);o.writeframes((X*32767).astype('<i2').tobytes())
