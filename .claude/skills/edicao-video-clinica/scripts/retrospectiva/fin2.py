@@ -4,11 +4,11 @@ from PIL import Image,ImageDraw,ImageFont
 W,H=1080,1920
 # dupla: ((foto, altura, cx, cy), (foto, altura, cx, cy))
 P=lambda a,ha,xa,ya,b,xb,yb:((a,ha,xa,ya),(b,H-ha,xb,yb))
-S=[(13,2,.55),('e',1,.5),(34,1,.5),(11,1,.54),('m',1,.5),(P(18,960,.5,.5,33,.5,.5),1,0),(44,1,.5),('k',1,.5),(28,1,.5),(P(5,960,.5,.22,1,.5,.75),2,0),(40,1,.6),('i',1,.5),
-(27,1,.6),(41,1,.5),(P(9,720,.5,.5,36,.4,.6),2,0),('a',1,.5),(16,1,.5),(10,1,.72),(P(19,960,.5,.5,30,.5,.5),1,0),(26,1,.4),(6,1,.56),('c',1,.5),(3,1,.5),(37,1,.62),(31,2,.5),
+S=[(13,2,.55),(11,1,.54),('m',1,.5),(P(18,960,.5,.5,33,.5,.5),1,0),(44,1,.5),('k',1,.5),(P(5,960,.5,.22,1,.5,.75),2,0),(40,1,.6),('i',1,.5),
+(27,1,.6),(P(9,720,.5,.5,36,.4,.6),2,0),('a',1,.5),(16,1,.5),(10,1,.72),(P(19,960,.5,.5,30,.5,.5),1,0),(26,1,.4),(6,1,.56),('c',1,.5),(3,1,.5),(37,1,.62),(31,2,.5),
 ('f',1,.5),(8,1,.5),(P(20,960,.5,.5,23,.5,.65),2,0),(35,1,.5),('l',1,.5),(42,1,.5),(12,1,.5),('g',1,.5),(32,2,.55),(P('b',960,.5,.28,38,.5,.75),2,0),('p',1,.5),(2,1,.42),('d',1,.5),(25,1,.62),
 (P(43,960,.5,.12,7,.5,.4),2,0),('h',1,.5),(15,1,.5),(P(21,960,.5,.6,4,.5,.3),2,0),(14,1,.5),(29,1,.38),('o',1,.5),(17,1,.5),(P(22,760,.5,.62,24,.5,0),2,0),(39,1,.5),(45,1,.5),('n',4,.5)]
-I=['e',34,28,'k',11,'m',44,2,'a',40,16,'c',12,3,41];CX={s[0]:s[2] for s in S if not isinstance(s[0],tuple)}
+I=['e',34,28,41]  # so na abertura: nenhuma imagem repete
 def load(k):
     if k=='b': return cv2.imread('cl/b_12.jpg')
     im=cv2.imread(f'ft/{k:02d}.jpg')
@@ -44,7 +44,7 @@ for k,n,cx in S:T.append((p,p+n*15));p+=n*15
 N=p
 def frame(f):
     if f<60:
-        k=I[f//4];o=shot(k,CX[k],f%4,4,0);g=cv2.cvtColor(o,cv2.COLOR_BGR2GRAY).astype(np.float32)
+        i=f//15;o=shot(I[i],.5,f%15,15,i);g=cv2.cvtColor(o,cv2.COLOR_BGR2GRAY).astype(np.float32)
         g=np.clip((g-128)*1.12+122,0,255).astype(np.uint8);return cv2.cvtColor(g,cv2.COLOR_GRAY2BGR)
     if f<120:return (TT*np.clip((f-68)/22,0,1)).astype(np.uint8)
     i=next(j for j,(a,b) in enumerate(T) if a<=f<b);a,b=T[i];return shot(S[i][0],S[i][2],f-a,b-a,i)
@@ -52,9 +52,9 @@ def items():
     for k,_,_ in S:
         if isinstance(k,tuple): yield from (q[0] for q in k)
         else: yield k
-L=list(items());assert len(L)==60==len(set(L)),(len(L),set(range(1,46))-set(L))
+L=I+list(items());assert len(L)==60==len(set(L)),(len(L),set(range(1,46))-set(L))
 if sys.argv[1]=='t':
-    R=[cv2.resize(frame((a+b)//2),(216,384),interpolation=cv2.INTER_AREA) for a,b in T]+[cv2.resize(frame(x),(216,384)) for x in(2,6,110)]
+    R=[cv2.resize(frame((a+b)//2),(216,384),interpolation=cv2.INTER_AREA) for a,b in T]+[cv2.resize(frame(x),(216,384)) for x in(7,22,37,52,110)]
     while len(R)%12:R.append(R[0]*0)
     cv2.imwrite('t2.jpg',np.vstack([np.hstack(R[q:q+12]) for q in range(0,len(R),12)]));print(N,N/30)
 else:

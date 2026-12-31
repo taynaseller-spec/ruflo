@@ -1,5 +1,5 @@
 import numpy as np,wave
-R=48000;T=36.0;n=int(R*T);L=np.zeros(n+R);Rr=np.zeros(n+R);rg=np.random.default_rng(3)
+R=48000;T=34.0;n=int(R*T);L=np.zeros(n+R);Rr=np.zeros(n+R);rg=np.random.default_rng(3)
 def add(x,t,g=1,p=0):
     i=int(t*R);x=x[:n+R-i];L[i:i+len(x)]+=x*g*(1-max(p,0));Rr[i:i+len(x)]+=x*g*(1+min(p,0))
 tt=lambda d:np.arange(int(d*R))/R
@@ -15,14 +15,14 @@ duck=np.ones(n+R)
 K=kick();C=noise(.18,900,7000,26);H=noise(.05,7000,16000,90);O=noise(.14,6500,15000,28)
 D=[]
 
-for i in range(15):
-    add(H,i*4/30,.05+.004*i,.3*(-1)**i);add(key(m(ch[0][1][i%5]+12*(i//5>1)),.4),i*4/30,.07+.004*i,.3*(-1)**i)
-for q in(0,.533,1.067,1.6):add(K,q,.5)
+for i in range(8):
+    add(H,i*.25,.06,.3*(-1)**i);add(key(m(ch[0][1][i%5]),.5),i*.25,.09,.3*(-1)**i)
+for q in(0,.5,1,1.5):add(K,q,.5)
 add(K,2.0,.6)
 for j,k in enumerate(ch[3][1]):add(key(m(k),2.0),2.0+j*.02,.11,(-.3,.2,-.1,.3,0)[j])
 s=noise(1.3,1500,9000,0);s=s*np.linspace(0,1,len(s))**3;add(s,2.7,.13)
-for b in range(16):
-    t0=4+b*2.0;ba,no=ch[2 if b==15 else 3 if b==14 else b%4];last=b==15
+for b in range(15):
+    t0=4+b*2.0;ba,no=ch[2 if b==14 else 3 if b==13 else b%4];last=b==14
     for q in ([0,.75,1.5] if not last else [0]):
         for j,k in enumerate(no):add(key(m(k),.7 if q else 1.1 if not last else 2.0),t0+q+j*.004,.13 if not q else .09,(-.3,.2,-.1,.3,0)[j])
     for q in ((0,.75,1.25,1.5) if not last else (0,)):
