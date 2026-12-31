@@ -17,8 +17,9 @@ for p,n in G:
     k=(lg if n>=12 else sh if n<=5 else md).pop(0)
     S.append((k,(45 if k=='f' else n)+3*p,cxs[k]))
 assert not(lg or sh or md),(lg,sh,md)
+S.append((50,30,.5))  # por do sol fecha o video, 1 s
 BK={i for i,(p,_) in enumerate(G) if p};N=sum(s[1] for s in S);BT=1
-it=[q for k,_,_ in S for q in ([z[0] for z in k] if isinstance(k,tuple) else [k])];assert len(it)==64==len(set(it)),len(it)
+it=[q for k,_,_ in S for q in ([z[0] for z in k] if isinstance(k,tuple) else [k])];assert len(it)==65==len(set(it)),len(it)
 def txt():
     m=Image.new('L',(W,H));d=ImageDraw.Draw(m)
     for s,f,y,tr in(('Obrigada, 2026',ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf',68),947,-4.5),('Nos vemos no ano que vem!',ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',41),1016,-1.2)):
@@ -45,6 +46,6 @@ if A[1]=='t':
         p+=s[1]
     open('bk3.txt','w').write(' '.join(map(str,B)))
 else:
-    q=int(A[2]);p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 w{q}.mp4'.split(),stdin=subprocess.PIPE)
+    q=int(A[2]);p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 x{q}.mp4'.split(),stdin=subprocess.PIPE)
     for f in range(q*N//4,(q+1)*N//4):p.stdin.write(frame(f).tobytes())
     p.stdin.close();p.wait()

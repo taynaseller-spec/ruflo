@@ -32,10 +32,10 @@ for b in range(10):
 
 # corta em 7,1 s: musica entra depois do primeiro preto; cliques leves nas piscadas
 click=noise(.05,2500,11000,130)
-n2=570*R//30;M=np.zeros((n2,2));M[4800:]=np.stack([L,Rr],1)[:n2-4800]
+n2=600*R//30;M=np.zeros((n2,2));M[4800:]=np.stack([L,Rr],1)[:n2-4800]
 X=M.copy();d=int(.375*R);X[d:]+=.16*M[:-d,::-1]
 for f in [float(x)*30 for x in open('bk3.txt').read().split()][1:]:
     for q,a in((0,.3),(.04,.2)):
         i=int((f/30+q)*R);X[i:i+len(click)]+=(click*a)[:,None]
 X=np.tanh(X*1.1);k=int(.12*R);X[-k:]*=np.linspace(1,0,k)[:,None];X/=np.abs(X).max()/.8
-o=wave.open('mt3.wav','wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(R);o.writeframes((X*32767).astype('<i2').tobytes())
+o=wave.open('mt4.wav','wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(R);o.writeframes((X*32767).astype('<i2').tobytes())
